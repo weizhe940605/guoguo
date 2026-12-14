@@ -1,8 +1,8 @@
-const baseUrl = "https://yeguodj.com";
+const baseUrl = "https://ygdj35.com";
 const transitUrls = ["https://ygdj32.com", "https://ygdj33.com"];
-const backupSites = ["https://as.wgssxzmb.cc", "https://anyway.wgssxzmb.cc", "https://analyze.wgssxzmb.cc"];
-const aliases = ["yeguo", "attract.wgssxzmb.cc", "as.wgssxzmb.cc", "anyway.wgssxzmb.cc", "analyze.wgssxzmb.cc", "yeguodj.com", "www.yeguodj.com", "ygdj32.com"];
-const activeSuffixes = [".wgssxzmb.cc", ".ukbitjmg.cc", ".qktdibqh.cc", ".jsohgido.cc"];
+const backupSites = ["https://ygdj35.com", "https://www.ygdj35.com", "https://as.wgssxzmb.cc", "https://anyway.wgssxzmb.cc", "https://analyze.wgssxzmb.cc", "https://yeguodj.com"];
+const aliases = ["yeguo", "ygdj35.com", "www.ygdj35.com", "ygdj7.com", "www.ygdj7.com", "attract.wgssxzmb.cc", "as.wgssxzmb.cc", "anyway.wgssxzmb.cc", "analyze.wgssxzmb.cc", "yeguodj.com", "www.yeguodj.com", "ygdj32.com"];
+const activeSuffixes = [".ygdj35.com", ".ygdj7.com", ".wgssxzmb.cc", ".ukbitjmg.cc", ".qktdibqh.cc", ".jsohgido.cc"];
 const dynamicRefreshMs = 6 * 60 * 60 * 1000;
 const dynamicHostLimit = 8;
 const dynamicSubdomains = true;
@@ -375,7 +375,7 @@ function activeSite(raw) {
     return false;
   }
   const hostname = address.hostname.toLowerCase();
-  return hostname === "yeguodj.com" || hostname === "www.yeguodj.com" || hostname === "analyze.buxefaex.cc" || isDynamicHost(hostname) || activeSuffixes.some((suffix) => hostname.endsWith(suffix));
+  return hostname === "ygdj35.com" || hostname === "www.ygdj35.com" || hostname === "ygdj7.com" || hostname === "www.ygdj7.com" || hostname === "yeguodj.com" || hostname === "www.yeguodj.com" || hostname === "analyze.buxefaex.cc" || isDynamicHost(hostname) || activeSuffixes.some((suffix) => hostname.endsWith(suffix));
 }
 
 function transitDecodedText(body) {

@@ -1,36 +1,23 @@
 {
   "adult": true,
-  "aliases": [
-    "hgaihub.com",
-    "hgdju.com",
-    "黄瓜短剧"
-  ],
+  "aliases": ["hgdju.com", "hgaihub.com", "黄瓜短剧"],
   "api": 1,
   "baseUrl": "https://hgaihub.com",
-  "capabilities": [
-    "search",
-    "suggestions",
-    "recommendations",
-    "cover",
-    "metadata",
-    "catalogState"
-  ],
+  "capabilities": ["search", "suggestions", "recommendations", "cover", "metadata", "catalogState"],
   "continuousFeed": true,
   "description": "原创 · AI短剧 · AI魔改 · AI漫剧 · 真人短剧",
   "hosts": [
-    "hgaihub.com",
-    "*.hgaihub.com",
-    "hgdju.com",
-    "*.hgdju.com",
-    "*.mmgbaa.cn",
-    "*.ohjzmm.cn",
-    "*.zhixunkeji.xyz",
-    "*.doudou520.online",
-    "api-hgdju.zvdumduz.cc"
+    "hgaihub.com", "*.hgaihub.com", "hgdju.com", "*.hgdju.com", "hgdja14.com", "hgdjb48.com",
+    "*.urowaour.cc", "urowaour.cc", "*.ejmwgovs.cc", "ejmwgovs.cc", "*.cloudfront.net",
+    "*.tukqxb.cn", "*.mmgbaa.cn", "*.ohjzmm.cn", "*.hhjd.mobi", "*.doudou520.online",
+    "api-hgdju.zvdumduz.cc", "*.cc", "*.com", "*.net", "*.cn", "*.top", "*.vip", "*.xyz",
+    "*.icu", "*.online", "*.site", "*.club", "*.tv", "*.io", "*.org", "*.me", "*.ai",
+    "*.lol", "*.live", "*.store", "*.app", "*.pro", "*.fun", "*.best", "*.world", "*.life",
+    "*.ink", "*.run", "*.link", "*.today", "*.dev", "*.mobi"
   ],
   "id": "hgdju",
   "name": "黃瓜短劇",
   "runtime": "js",
-  "version": "1.0.316",
+  "version": "2.0.0",
   "shortDrama": true
 }

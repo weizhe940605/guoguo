@@ -3,13 +3,11 @@ const userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleW
 const channel = "huangguoai.com";
 const searchPageSize = 20;
 const edgeProtocol = "dx150-edge-v1";
-const edgePlayback = "playback";
-const edgePublic = "public";
-const edgeDynamic = "dynamic";
+const edgeScopes = ["public", "dynamic", "playback"];
 const edgeMaxSequence = 16384;
 const edgeMaxLifetime = 600;
 const edgeSessionFailure = "黄果加密会话已失效";
-const baseMirrors = ["https://huangguoai.com", "https://thu.lbvrhyir.cc", "https://pku.xxbgwypx.cc", "https://ttvoij.ediayikma.cc", "https://thu.ediayikma.cc", "https://pku.ediayikma.cc", "https://fdu.ediayikma.cc", "https://thu.agdkczeyx.cc"];
+const baseMirrors = ["https://pku.xxbgwypx.cc", "https://ttvoij.ediayikma.cc", "https://thu.agdkczeyx.cc", "https://huangguoai.com", "https://thu.lbvrhyir.cc", "https://thu.ediayikma.cc", "https://pku.ediayikma.cc", "https://fdu.ediayikma.cc"];
 const mirrorDomains = ["lbvrhyir.cc", "xxbgwypx.cc", "ediayikma.cc", "agdkczeyx.cc"];
 const categories = [
   { id: "ai-duanju", name: "AI 短剧" },
@@ -504,7 +502,7 @@ function apiReply(text) {
   try {
     reply = JSON.parse(text);
   } catch (error) {
-    throw new Error("黄果接口返回格式无效：" + error.message);
+    throw new Error("黄果接口返回格式无效，请稍后重试");
   }
   if (reply === null) {
     reply = {};
@@ -513,14 +511,16 @@ function apiReply(text) {
     throw new Error("黄果接口返回格式无效：字段类型不符");
   }
   if (reply.status !== 1) {
-    throw new Error("黄果接口返回失败：" + firstNonEmpty(reply.msg || "", "未知错误"));
+    const error = new Error("黄果接口返回失败：" + firstNonEmpty(reply.msg || "", "未知错误"));
+    error.stopMirrors = true;
+    throw error;
   }
   return reply.data === undefined ? null : reply.data;
 }
 
 function api(path) {
-  const scope = path.startsWith("/api/ranks/") || path.startsWith("/api/videos/category/") ? edgePublic : edgeDynamic;
-  return edgeCall(scope, "GET", path, "", "");
+  const scope = /^\/api\/(?:search(?:\?|$)|videos\/[A-Za-z0-9_-]+$)/.test(path) ? "dynamic" : "public";
+  return edgeCall("GET", path, "", "", scope);
 }
 
 function dataShapeError(message) {
@@ -556,14 +556,19 @@ function uniqueChapters(chapters) {
   });
 }
 
-function edgePost(base, scope, body) {
+function edgePost(base, scope, body, deadline, publicJSON) {
+  if (!edgeScopes.includes(scope)) throw new Error("黄果接口通道无效");
+  const timeout = Math.min(5000, deadline - Date.now());
+  if (timeout <= 0) throw new Error("黄果接口请求超时，请稍后重试");
+  const headers = { "Content-Type": "application/json", "User-Agent": userAgent, Origin: base, Referer: base + "/", "Accept-Language": "zh-CN,zh;q=0.9" };
+  if (publicJSON) headers["X-HG-Public-JSON"] = "1";
   return host.fetch({
     method: "POST",
     url: base + "/api/" + scope + "/request",
     body: goJson(body),
-    headers: { "Content-Type": "application/json", "User-Agent": userAgent, Origin: base, Referer: base + "/", "Accept-Language": "zh-CN,zh;q=0.9" },
+    headers,
     limit: 2 << 20,
-    timeoutMs: 12000,
+    timeoutMs: timeout,
     anyStatus: true,
   });
 }
@@ -580,10 +585,25 @@ function integerFields(value, keys) {
   return keys.every((key) => value[key] === undefined || value[key] === null || Number.isInteger(value[key]));
 }
 
-function openEdgeSession(base, scope) {
-  const failure = new Error("黄果加密会话握手失败，请稍后重试");
+function checkEdgeStatus(response) {
+  if (response.status === 410) {
+    const error = new Error("黄果：该内容已下线，暂时无法访问");
+    error.stopMirrors = true;
+    error.contentOffline = true;
+    throw error;
+  }
+  if ([401, 403, 429].includes(response.status)) {
+    const error = new Error(response.status === 429 ? "黄果请求过于频繁，请稍后重试" : "黄果接口拒绝访问，请在站点确认访问权限");
+    error.stopMirrors = true;
+    throw error;
+  }
+}
+
+function openEdgeSession(base, scope, deadline) {
+  const failure = new Error("黄果接口会话握手失败，请稍后重试");
   const pair = host.ecdhP256KeyPair();
-  const response = edgePost(base, scope, { client_pub: base64UrlEncode(pair.publicKey), type: "hello", v: 1 });
+  const response = edgePost(base, scope, { client_pub: base64UrlEncode(pair.publicKey), type: "hello", v: 1 }, deadline);
+  checkEdgeStatus(response);
   let hello;
   try {
     hello = JSON.parse(response.body);
@@ -596,13 +616,15 @@ function openEdgeSession(base, scope) {
   if (
     response.status !== 200 ||
     !isRecord(hello) ||
+    hello.v !== 1 ||
     !stringFields(hello, ["type", "kid", "sid", "site", "server_pub", "salt"]) ||
     !integerFields(hello, ["server_time", "expires_at"]) ||
     hello.type !== "hello" ||
-    !hello.kid ||
-    !hello.sid ||
-    !hello.site ||
-    (hello.expires_at || 0) <= (hello.server_time || 0)
+    !/^[A-Za-z0-9_-]{1,64}$/.test(hello.kid || "") ||
+    !/^[A-Za-z0-9_-]{16,128}$/.test(hello.sid || "") ||
+    !/^[A-Za-z0-9.:[\]-]{1,256}$/.test(hello.site || "") ||
+    !Number.isSafeInteger(hello.server_time) || !Number.isSafeInteger(hello.expires_at) ||
+    hello.expires_at <= hello.server_time || hello.expires_at - hello.server_time > edgeMaxLifetime
   ) {
     throw failure;
   }
@@ -634,12 +656,17 @@ function openEdgeSession(base, scope) {
 }
 
 function sessionUsable(session, base, scope) {
-  return session !== null && session.base === base && session.scope === scope && session.sequence < edgeMaxSequence && Date.now() + 5000 < session.expires;
+  return session !== null && session.base === base && session.scope === scope &&
+    Number.isInteger(session.sequence) && session.sequence >= 0 && session.sequence < edgeMaxSequence && Date.now() + 5000 < session.expires;
 }
 
-function edgeExchange(session, method, path, body, contentType) {
+function edgeSessionKey(base, scope) {
+  return "edge-session:" + scope + ":" + base;
+}
+
+function edgeExchange(session, method, path, body, contentType, deadline) {
   session.sequence++;
-  host.cacheSet("edge-session-" + session.scope, JSON.stringify(session), 0);
+  host.cacheSet(edgeSessionKey(session.base, session.scope), JSON.stringify(session), 0);
   const sequence = session.sequence;
   const stamp = nowSeconds() + session.offset;
   const nonce = new Uint8Array(12);
@@ -650,21 +677,25 @@ function edgeExchange(session, method, path, body, contentType) {
   const associated = (direction) => [session.info, direction, String(sequence), String(stamp)].join("\n");
   const packet = goJson({ request: { body: host.base64Encode(body), content_type: contentType, method, path } });
   const sealed = host.aesGcmSeal(host.hexDecode(session.requestKey), nonce, packet, associated("req"));
-  const response = edgePost(session.base, session.scope, { ciphertext: base64UrlEncode(sealed), kid: session.kid, seq: sequence, sid: session.sid, ts: stamp, type: "call", v: 1 });
+  const response = edgePost(session.base, session.scope, { ciphertext: base64UrlEncode(sealed), kid: session.kid, seq: sequence, sid: session.sid, ts: stamp, type: "call", v: 1 }, deadline);
   const expired = new Error(edgeSessionFailure);
   expired.session = true;
   let result;
   try {
     result = JSON.parse(response.body);
   } catch (error) {
+    checkEdgeStatus(response);
     throw expired;
   }
   if (result === null) {
     result = {};
   }
+  if (response.status !== 200 && isRecord(result) && result.error === "session_expired") throw expired;
+  checkEdgeStatus(response);
   if (
     response.status !== 200 ||
     !isRecord(result) ||
+    result.v !== 1 || result.kid !== session.kid || result.ts !== stamp ||
     !stringFields(result, ["type", "sid", "ciphertext"]) ||
     !(result.seq === undefined || result.seq === null || (Number.isInteger(result.seq) && result.seq >= 0 && result.seq <= 4294967295)) ||
     result.type !== "result" ||
@@ -692,45 +723,92 @@ function edgeExchange(session, method, path, body, contentType) {
   if (inner === null) {
     inner = {};
   }
-  if (!isRecord(inner) || !integerFields(inner, ["status"]) || !stringFields(inner, ["body"])) {
+  if (!isRecord(inner) || !integerFields(inner, ["status"]) || !stringFields(inner, ["body"]) ||
+      !isRecord(inner.headers) || !Object.values(inner.headers).every(values => Array.isArray(values) && values.every(value => typeof value === "string"))) {
     throw new Error("黄果接口返回格式无效：字段类型不符");
   }
   const status = inner.status || 0;
+  checkEdgeStatus({ status });
   if (status < 200 || status >= 300) {
     throw new Error("黄果接口返回失败：HTTP " + status);
   }
   return host.utf8Decode(host.base64Decode(inner.body || ""));
 }
 
-function edgeCall(scope, method, path, body, contentType) {
-  const base = firstNonEmpty(host.preferredSite(), siteBaseUrl).replace(/\/+$/, "");
-  const cacheKey = "edge-session-" + scope;
-  const data = host.exclusive(() => {
+function encryptedEdgeCall(base, scope, method, path, body, contentType, deadline) {
+  const key = edgeSessionKey(base, scope);
+  return host.exclusive(() => {
     for (let attempt = 0; ; attempt++) {
-      const cached = host.cacheGet(cacheKey);
-      let session = cached === null ? null : JSON.parse(cached);
+      const cached = host.cacheGet(key);
+      let session = null;
+      try { session = cached === null ? null : JSON.parse(cached); } catch (error) {}
       if (!sessionUsable(session, base, scope)) {
-        session = openEdgeSession(base, scope);
-        host.cacheSet(cacheKey, JSON.stringify(session), 0);
+        session = openEdgeSession(base, scope, deadline);
+        host.cacheSet(key, JSON.stringify(session), 0);
       }
       try {
-        return edgeExchange(session, method, path, body, contentType);
+        return edgeExchange(session, method, path, body, contentType, deadline);
       } catch (error) {
-        host.cacheSet(cacheKey, null, 0);
+        host.cacheSet(key, null, 0);
         if (!error.session || attempt > 0) {
           throw error;
         }
       }
     }
   });
-  return apiReply(data);
+}
+
+function publicEdgeCall(base, method, path, body, contentType, deadline) {
+  const at = path.indexOf("?");
+  if (at >= 0) {
+    const parts = path.slice(at + 1).split("&").map((text, index) => ({ text, index, key: decodeURIComponent(text.split("=")[0]) }));
+    parts.sort((left, right) => left.key < right.key ? -1 : left.key > right.key ? 1 : left.index - right.index);
+    path = path.slice(0, at + 1) + parts.map(part => part.text).join("&");
+  }
+  const response = edgePost(base, "public", { method, path, body: host.base64Encode(body), content_type: contentType }, deadline, true);
+  checkEdgeStatus(response);
+  const header = Object.keys(response.headers || {}).find(key => key.toLowerCase() === "x-hg-public-json");
+  if (response.status === 400 && !(header && response.headers[header].includes("1"))) {
+    let error;
+    try { error = JSON.parse(response.body); } catch (_) {}
+    if (error && ["invalid_request", "unsupported_version"].includes(error.error)) {
+      return encryptedEdgeCall(base, "public", method, path, body, contentType, deadline);
+    }
+  }
+  if (response.status !== 200) throw new Error("黄果公开接口 HTTP " + response.status);
+  return response.body;
+}
+
+function edgeCall(method, path, body, contentType, scope) {
+  scope = scope || "playback";
+  const preferred = host.cacheGet("edge-base");
+  const candidates = [preferred].concat(baseMirrors).filter((base, index, all) =>
+    typeof base === "string" && baseMirrors.includes(base) && all.indexOf(base) === index);
+  const deadline = Date.now() + 15000;
+  let lastError;
+  for (const base of candidates) {
+    if (Date.now() >= deadline) break;
+    try {
+      const data = scope === "public" ? publicEdgeCall(base, method, path, body, contentType, deadline)
+        : encryptedEdgeCall(base, scope, method, path, body, contentType, deadline);
+      const result = apiReply(data);
+      host.cacheSet("edge-base", base, 10 * 60 * 1000);
+      host.log("huangguoai.api.ok " + JSON.stringify({ host: host.parseUrl(base).hostname, scope, path: path.split("?")[0] }));
+      return result;
+    } catch (error) {
+      if (error.stopMirrors || error.backoff) throw error;
+      lastError = error;
+      host.log("huangguoai.api.failed " + JSON.stringify({ host: host.parseUrl(base).hostname, scope }));
+    }
+  }
+  throw lastError || new Error("黄果接口连接失败，请稍后重试");
 }
 
 function playUrl(sourceId, episode) {
   if (!sourceIdPattern.test(sourceId) || episode < 1) {
     throw new Error("黄果集数无效");
   }
-  const play = edgeCall(edgePlayback, "POST", "/api/videos/" + encodeURIComponent(sourceId) + "/episodes/" + episode + "/playback", "{}", "application/json");
+  const play = edgeCall("POST", "/api/videos/" + encodeURIComponent(sourceId) + "/episodes/" + episode + "/playback", "{}", "application/json");
   const streams = isRecord(play) ? play.streams : null;
   if (streams !== undefined && streams !== null && (!isRecord(streams) || !stringFields(streams, ["main", "hevc"]))) {
     throw dataShapeError("播放地址字段类型不符");

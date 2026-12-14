@@ -1,16 +1,17 @@
 {
   "id": "yeguo",
   "name": "野果",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "分类短剧 · 在线搜索",
   "runtime": "js",
   "api": 2,
   "adult": true,
   "hosts": [
-    "attract.wgssxzmb.cc", "as.wgssxzmb.cc", "anyway.wgssxzmb.cc", "analyze.wgssxzmb.cc",
-    "*.wgssxzmb.cc", "*.ukbitjmg.cc", "yeguodj.com", "www.yeguodj.com", "ygdj32.com", "ygdj33.com",
-    "*.vgbyziuz.cc", "*.buxefaex.cc", "*.fzchosdi.cc", "*.lwblvxvy.cc",
-    "*.qktdibqh.cc", "*.jsohgido.cc"
+    "ygdj35.com", "www.ygdj35.com", "*.ygdj35.com", "ygdj7.com", "www.ygdj7.com",
+    "*.ygdj7.com", "attract.wgssxzmb.cc", "as.wgssxzmb.cc", "anyway.wgssxzmb.cc",
+    "analyze.wgssxzmb.cc", "*.wgssxzmb.cc", "*.ukbitjmg.cc", "yeguodj.com",
+    "www.yeguodj.com", "ygdj32.com", "ygdj33.com", "*.vgbyziuz.cc", "*.buxefaex.cc",
+    "*.fzchosdi.cc", "*.lwblvxvy.cc", "*.qktdibqh.cc", "*.jsohgido.cc"
   ],
   "dynamicHosts": {
     "mode": "script",
@@ -19,9 +20,15 @@
     "includeSubdomains": true
   },
   "capabilities": ["search", "coverDecrypt"],
-  "aliases": ["ygdj7.com", "www.ygdj7.com", "ygdj15.com", "www.ygdj15.com", "analyze.buxefaex.cc", "attract.wgssxzmb.cc", "delta.ygrwdsgt.cc", "yeguodj.com", "www.yeguodj.com"],
-  "hostSuffixes": [".wgssxzmb.cc", ".ukbitjmg.cc", ".vgbyziuz.cc", ".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".qktdibqh.cc", ".jsohgido.cc"],
-  "baseUrl": "https://yeguodj.com",
+  "aliases": [
+    "ygdj7.com", "www.ygdj7.com", "ygdj15.com", "www.ygdj15.com", "analyze.buxefaex.cc",
+    "attract.wgssxzmb.cc", "delta.ygrwdsgt.cc", "yeguodj.com", "www.yeguodj.com"
+  ],
+  "hostSuffixes": [
+    ".wgssxzmb.cc", ".ukbitjmg.cc", ".vgbyziuz.cc", ".buxefaex.cc", ".fzchosdi.cc",
+    ".lwblvxvy.cc", ".qktdibqh.cc", ".jsohgido.cc"
+  ],
+  "baseUrl": "https://ygdj35.com",
   "allowEmptyCatalog": true,
   "noHostRotation": true,
   "keepDetailEpisodes": true
