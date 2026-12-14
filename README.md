@@ -25,9 +25,12 @@ guoapp 站源模块的合集仓库，一个仓库发布多个模块。
 - `mangacopy`：拷贝漫画官方 API 全部失效（`code210`），所有镜像均无数据。
 - `ruyi`：`cj.rycjapi.com` 停止解析、`ryplay*.com` 全部 NXDOMAIN。
 - `tvlive`：默认播放列表取自 `raw.githubusercontent.com`，清单未声明且国内不可达；自訂列表同样会被清单拦下。
-- `yeguo`：动态线路域名未声明且接口返回线路不可用。
 
 已按站点迁移修正域名的模块：`komikindo`（komikindo.blog）、`idj-ffv1`（www.882nnn.com）、`yeshe`（huazhouren.net）。被墙、需 Cloudflare 人机验证、需登录（emby/plex/webdav）的模块保留。
+
+已并入商店新版实现的模块：`yeguo`（2.0.0，api 2，带 `coverDecrypt`）、`heitao`（1.0.1）、`taiquan`（1.0.0）。与商店重复的 `huadu`、`jable`、`missav` 已移除，改由 mnyyds 仓库发布。
+
+原 `guoapp-modules` 组织的单仓已全部退役，本站源合集是唯一来源；`duanju-one` 因 `duanju.one` 解析到 `0.0.0.0`（域名下线）不再收录。
 
 ## 来源
 
