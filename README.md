@@ -18,6 +18,17 @@ guoapp 站源模块的合集仓库，一个仓库发布多个模块。
 
 标签形如 `v1.0.0`，须在 GitHub 上创建 Release。索引取最新 Release，模块目录内 `manifest.json` 的 `version` 用于商店展示，不要求与标签一致。
 
+## 维护记录
+
+已移除无法工作的模块：
+
+- `mangacopy`：拷贝漫画官方 API 全部失效（`code210`），所有镜像均无数据。
+- `ruyi`：`cj.rycjapi.com` 停止解析、`ryplay*.com` 全部 NXDOMAIN。
+- `tvlive`：默认播放列表取自 `raw.githubusercontent.com`，清单未声明且国内不可达；自訂列表同样会被清单拦下。
+- `yeguo`：动态线路域名未声明且接口返回线路不可用。
+
+已按站点迁移修正域名的模块：`komikindo`（komikindo.blog）、`idj-ffv1`（www.882nnn.com）、`yeshe`（huazhouren.net）。被墙、需 Cloudflare 人机验证、需登录（emby/plex/webdav）的模块保留。
+
 ## 来源
 
 - 站源整合包（Hopeapp 133 个站源）中的模块，文本统一为 UTF-8；超长行按字符串拼接或对象换行展开，语义不变。

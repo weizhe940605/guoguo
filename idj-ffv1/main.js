@@ -671,11 +671,11 @@ function __idjBtoa(text) {
 
 (function (host, Promise, __syncAwait, __syncCall, __syncCatch, __syncThen, __syncFinally, setTimeout, clearTimeout, setInterval, clearInterval, atob, btoa) {
 // 星空影院 — idj1 插件（由内置 py 蜘蛛 ffv1 改写）
-// 站点：https://www.ffv1.com，纯 HTML 正则解析，与原 py 同一套规则，无登录、无付费墙。
+// 站点：https://www.882nnn.com，纯 HTML 正则解析，与原 py 同一套规则，无登录、无付费墙。
 // 分类与原 py 1:1：电视剧 tv / 电影 movie / 综艺 variety / 动漫 cartoon。
 // 本机出口慢：单请求超时 60 秒、失败重试 3 次（对齐原 py 的 3 次取页）。
 
-const HOST = "https://www.ffv1.com";
+const HOST = "https://www.882nnn.com";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
 const TIMEOUT = 60000;
 const CLASSES = [{

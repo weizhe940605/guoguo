@@ -1,4 +1,4 @@
-// Komikindo (komikindo.click, MangaThemesia theme) module for
+// Komikindo (komikindo.blog, MangaThemesia theme) module for
 // Hopeapp — generic comic capability (capabilities: ["search",
 // "comic", "suggestions"], manifest comic:true, adult:true).
 // Public pages only, no login. Logic rewritten from the iDuanju
@@ -12,11 +12,11 @@
 // Chapter images need a Referer (plugin sends Referer for every
 // request); comicPages sets referer on every page. Covers are
 // plain URLs (i*.wp.com / linksaya.com). resolveMedia throws:
-// comics are read, not played. NOTE: komikindo.click blocks
+// comics are read, not played. NOTE: komikindo.blog blocks
 // datacenter IPs (403/520 from the build VM, 2026-12-03), so
 // this module is fixture-verified, live-unverified from here;
 // on-device (residential IP) it uses the same public pages.
-var SITE = "https://komikindo.click";
+var SITE = "https://komikindo.blog";
 var USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 var SLUG_RE = /^[A-Za-z0-9._~-]+$/;
 

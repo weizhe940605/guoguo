@@ -12,7 +12,7 @@
 // 片源：player_aaaa.url 直接就是 https://vods*.wztswx5izri7ulks1e.com/.../play.m3u8，
 // 分片是绝对路径、清单不带密钥，实测不带 Referer 也能 200，直接播。
 
-var BASE = 'https://xn--vq8bgnp7at46e-oe6u789repo0r2o.fzidea.net';
+var BASE = 'https://xn--3fhusmytbx-cw5pa9362nhc9a.huazhouren.net';
 var UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
 var CATS = [
