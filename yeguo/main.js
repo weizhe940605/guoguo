@@ -1,18 +1,25 @@
-const baseUrl = "https://ygdj35.com";
-const transitUrls = ["https://ygdj32.com", "https://ygdj33.com"];
-const backupSites = ["https://ygdj35.com", "https://www.ygdj35.com", "https://as.wgssxzmb.cc", "https://anyway.wgssxzmb.cc", "https://analyze.wgssxzmb.cc", "https://yeguodj.com"];
-const aliases = ["yeguo", "ygdj35.com", "www.ygdj35.com", "ygdj7.com", "www.ygdj7.com", "attract.wgssxzmb.cc", "as.wgssxzmb.cc", "anyway.wgssxzmb.cc", "analyze.wgssxzmb.cc", "yeguodj.com", "www.yeguodj.com", "ygdj32.com"];
-const activeSuffixes = [".ygdj35.com", ".ygdj7.com", ".wgssxzmb.cc", ".ukbitjmg.cc", ".qktdibqh.cc", ".jsohgido.cc"];
-const dynamicRefreshMs = 6 * 60 * 60 * 1000;
-const dynamicHostLimit = 8;
-const dynamicSubdomains = true;
-const navigationCacheKey = "navigation";
-const dynamicRefreshKey = "dynamicHostsRefreshedAt";
-const navigationArrayPattern = /\b(?:lineAry|backupLine)\s*=\s*\[([\s\S]*?)\]/g;
-const navigationQuotePattern = /["'`]([^"'`\r\n]+)["'`]/g;
+const baseUrl = "https://attract.zqpjyyqv.cc";
+const transitUrl = "https://ygdj35.com"; // 2026-12-14 官网最新地址更新为 ygdj35，置顶为首选中转页
+const backupSites = ["https://0fb40b.zdqswtdh.cc", "https://16e374.zdqswtdh.cc", "https://be6a09.zdqswtdh.cc", "https://a68b0e.zdqswtdh.cc", "https://e6f62c.gfuheazt.cc", "https://ac46fe.gfuheazt.cc", "https://7dedb4.gfuheazt.cc", "https://db8553.gfuheazt.cc", "https://3b38e7.gfuheazt.cc", "https://462fad.gfuheazt.cc", "https://fa8a89.gfuheazt.cc", "https://e68330.gfuheazt.cc", "https://bcb125.gfuheazt.cc", "https://cee18a.gfuheazt.cc", "https://63b8a6.gfuheazt.cc", "https://0fec10.gfuheazt.cc", "https://62cbce.tgmzhrezy.cc", "https://089644.tgmzhrezy.cc", "https://81c901.tgmzhrezy.cc", "https://cb0fcc.zqpjyyqv.cc", "https://62a110.zqpjyyqv.cc", "https://00af22.zqpjyyqv.cc", "https://1d449b.gfbyhxcr.cc", "https://caa9b8.gfbyhxcr.cc", "https://409ed6.gfbyhxcr.cc", "https://attract.qktdibqh.cc"];
+const aliases = ["yeguo", "zdqswtdh.cc", "ygdj7.com", "www.ygdj7.com", "ygdj15.com", "www.ygdj15.com", "ygdj35.com", "www.ygdj35.com", "ygdj34.com", "www.ygdj34.com", "attract.zqpjyyqv.cc", "db8553.gfuheazt.cc", "3b38e7.gfuheazt.cc", "462fad.gfuheazt.cc", "fa8a89.gfuheazt.cc", "e68330.gfuheazt.cc", "bcb125.gfuheazt.cc", "cee18a.gfuheazt.cc", "63b8a6.gfuheazt.cc", "0fec10.gfuheazt.cc", "attract.qktdibqh.cc", "7cd39b.qktdibqh.cc", "attract.qpvqrlnn.cc", "yeguodj.com", "www.yeguodj.com"];
+// 站点 2026-12-09 前又换域：*.qktdibqh.cc / *.jsohgido.cc / *.qpvqrlnn.cc 全部 301 到 *.zqpjyyqv.cc，
+// 永久域中转页（ygdj15.com）新发线路落在 zqpjyyqv.cc / gfbyhxcr.cc / wgrzieey.cc。
+// 2026-12-10 新增中转页 ygdj34.com，新发线路多出 tgmzhrezy.cc 后缀。
+// 2026-12-11 ygdj34.com 新发正式线路换到 gfuheazt.cc 后缀（lineAry 三条），tgmzhrezy.cc 退到 backupLine。
+// 2026-12-11 22:08 ygdj34.com 又换发三条：db8553/3b38e7/462fad.gfuheazt.cc；16:05 的 fa8a89/e68330/bcb125 仍活，六条一并置于 backupSites 前部。
+// 2026-12-12 正式线路换到 zdqswtdh.cc 后缀（lineAry 主机名每次刷新都不同），backupLine 为 gfuheazt.cc 新主机。
+// 同日修复广告链投毒：永久域首页「最新地址（国内能看）」链到 91porn 入口页，旧逻辑把「最新地址」
+// 后面的链接无过滤当最高优先级中转页，再从垃圾页里捞外链逐个探活，冷启动卡死。1.7.0 起所有
+// 中转候选一律过 looksTransit 过滤；中转页无 lineAry 类数组时，只从带野果/ygdj 标记的页面捞线路。
+// 白名单必须带新后缀，否则重定向后的请求被宿主拦下，线路发现只能退到已失效的死域。
+const activeSuffixes = [".zdqswtdh.cc", ".gfuheazt.cc", ".tgmzhrezy.cc", ".zqpjyyqv.cc", ".gfbyhxcr.cc", ".rqhfyrhu.cc", ".wgrzieey.cc", ".qktdibqh.cc", ".jsohgido.cc", ".ukbitjmg.cc", ".wgssxzmb.cc", ".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".vgbyziuz.cc", ".ucqmdens.cc", ".inwjhpwd.cc", ".ocdjlxow.cc", ".shuifeng.cc", ".ovnsxqqi.cc", ".qpvqrlnn.cc"];
 const userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Mobile/15E148 Safari/604.1";
-const filterFields = ["theme", "setting", "background", "time", "recommend"];
-const accessTtlMs = 12 * 60 * 60 * 1000;
+const filterFields = ["theme", "setting", "background", "time"];
+const accessTtlMs = 6 * 60 * 60 * 1000;
+// 线路复用上限：当前线还活着也最多用 3.5 小时（2026-12-14 由 6 小时缩短，非整点避开规律请求），到点就采纳永久域刚发下来的新地址。
+const probeStaleMs = 3.5 * 60 * 60 * 1000;
+// 详情缓存 15 分钟：详情接口服务器慢（6-8 秒），同剧重复打开秒开；过期自动重拉。
+const detailCacheMs = 15 * 60 * 1000;
 const channel = "野果";
 const decodeFailure = "野果接口响应校验或解码失败";
 
@@ -328,34 +335,9 @@ function validCategory(category) {
   return filterFields.includes(category.slice(0, separator));
 }
 
-function isDynamicHost(hostname) {
-  if (typeof host.dynamicHosts !== "function") {
-    return false;
-  }
-  let entries;
-  try {
-    entries = host.dynamicHosts();
-  } catch (error) {
-    return false;
-  }
-  if (!Array.isArray(entries)) {
-    return false;
-  }
-  hostname = hostname.toLowerCase();
-  for (const entry of entries) {
-    if (typeof entry !== "string" || entry === "") {
-      continue;
-    }
-    if (hostname === entry || dynamicSubdomains && hostname.endsWith("." + entry)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 function knownHost(hostname) {
   hostname = hostname.toLowerCase();
-  return aliases.includes(hostname) || activeSuffixes.some((suffix) => hostname.endsWith(suffix)) || isDynamicHost(hostname);
+  return aliases.includes(hostname) || activeSuffixes.some((suffix) => hostname.endsWith(suffix));
 }
 
 function validSite(raw) {
@@ -375,7 +357,37 @@ function activeSite(raw) {
     return false;
   }
   const hostname = address.hostname.toLowerCase();
-  return hostname === "ygdj35.com" || hostname === "www.ygdj35.com" || hostname === "ygdj7.com" || hostname === "www.ygdj7.com" || hostname === "yeguodj.com" || hostname === "www.yeguodj.com" || hostname === "analyze.buxefaex.cc" || isDynamicHost(hostname) || activeSuffixes.some((suffix) => hostname.endsWith(suffix));
+  return aliases.includes(hostname) || activeSuffixes.some((suffix) => hostname.endsWith(suffix));
+}
+
+// 中转页刚公布、还没写进 activeSuffixes 的新后缀候选：只放行线路形态，
+// 后面仍要过接口配置提取 + contentOptions 验签，通不过不会被当成线路用。
+function candidateSite(raw) {
+  const text = String(raw || "").trim();
+  const address = parseAddress(text);
+  if (!address || !httpAddress(text) || address.userInfo || address.query !== "" || address.fragment !== "" || address.host === "") {
+    return "";
+  }
+  if (address.path.replace(/\/+$/, "") !== "") {
+    return "";
+  }
+  const hostname = address.hostname.toLowerCase();
+  const labels = hostname.split(".");
+  const allowedTlds = ["cc", "com", "net", "cn", "top", "vip", "xyz", "icu", "online", "site", "club", "tv", "io", "org", "me", "ai", "lol", "live", "store", "app", "pro", "fun", "best", "world", "life", "ink", "run", "link", "today"];
+  const skipHosts = ["localhost", "google.com", "gstatic.com", "googletagmanager.com", "googleapis.com", "jsdelivr.net", "unpkg.com", "telegram.org", "t.me", "twitter.com", "x.com", "facebook.com", "qq.com", "weixin.qq.com", "apple.com", "microsoft.com", "schema.org"];
+  if (labels.length < 2 || hostname.length > 80 || !allowedTlds.includes(labels[labels.length - 1])) {
+    return "";
+  }
+  if (!labels.every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) {
+    return "";
+  }
+  if (hostname === "yeguodj.com" || hostname.endsWith(".yeguodj.com") || /^ygdj[0-9]*\.com$/.test(hostname)) {
+    return "";
+  }
+  if (skipHosts.some((value) => hostname === value || hostname.endsWith("." + value))) {
+    return "";
+  }
+  return address.scheme + "://" + address.host;
 }
 
 function transitDecodedText(body) {
@@ -387,154 +399,7 @@ function transitDecodedText(body) {
       continue;
     }
   }
-  return parts.join("\n").replace(/\\\//g, "/");
-}
-
-function navigationArrayOrigins(text) {
-  const origins = [];
-  for (const match of allMatches(navigationArrayPattern, text, 8)) {
-    for (const entry of allMatches(navigationQuotePattern, match[1], 32)) {
-      const raw = String(entry[1]).replace(/\\\//g, "/").trim();
-      const address = parseAddress(raw);
-      if (!address || !httpAddress(raw) || address.query !== "" || address.fragment !== "") {
-        continue;
-      }
-      const value = address.scheme + "://" + address.host.toLowerCase();
-      if (!origins.includes(value)) {
-        origins.push(value);
-      }
-    }
-  }
-  return origins;
-}
-
-function fetchNavigation() {
-  for (const base of transitUrls) {
-    try {
-      const body = host.fetchText({ url: base + "/", referer: base + "/", noCache: true }).body;
-      const lines = navigationArrayOrigins(transitDecodedText(body));
-      const origins = lines.length > 0 ? lines : transitSites(body);
-      if (origins.length > 0) {
-        return { lines, origins };
-      }
-    } catch (error) {
-      continue;
-    }
-  }
-  return { lines: [], origins: [] };
-}
-
-function navigationData(forceNetwork) {
-  if (!forceNetwork) {
-    const cached = host.cacheGet(navigationCacheKey);
-    if (typeof cached === "string" && cached !== "") {
-      try {
-        const value = JSON.parse(cached);
-        if (isRecord(value) && Array.isArray(value.lines) && Array.isArray(value.origins)) {
-          return value;
-        }
-      } catch (error) {
-      }
-    }
-  }
-  const value = fetchNavigation();
-  if (value.origins.length > 0) {
-    host.cacheSet(navigationCacheKey, JSON.stringify(value), dynamicRefreshMs);
-  }
-  return value;
-}
-
-function dynamicCandidates(origins) {
-  const candidates = [];
-  const add = (hostname) => {
-    if (hostname === "" || candidates.includes(hostname)) {
-      return;
-    }
-    candidates.push(hostname);
-  };
-  for (const origin of origins) {
-    const address = parseAddress(origin);
-    if (!address || !httpAddress(origin)) {
-      continue;
-    }
-    const labels = address.hostname.toLowerCase().split(".");
-    if (labels.length > 2) {
-      add(labels.slice(1).join("."));
-    }
-  }
-  for (const origin of origins) {
-    const address = parseAddress(origin);
-    if (address && httpAddress(origin)) {
-      add(address.hostname.toLowerCase());
-    }
-  }
-  return candidates.slice(0, dynamicHostLimit * 2);
-}
-
-function ensureDynamicHosts(force) {
-  if (typeof host.setDynamicHosts !== "function" || typeof host.dynamicHosts !== "function") {
-    return;
-  }
-  let active = [];
-  try {
-    active = host.dynamicHosts();
-  } catch (error) {
-    active = [];
-  }
-  if (!force && Array.isArray(active) && active.length > 0) {
-    let saved = "";
-    try {
-      saved = host.loadState(dynamicRefreshKey);
-    } catch (error) {
-      saved = "";
-    }
-    const age = Date.now() - Number(saved);
-    if (Number.isFinite(age) && age >= 0 && age < dynamicRefreshMs) {
-      return;
-    }
-  }
-  const candidates = dynamicCandidates(navigationData(true).lines);
-  if (candidates.length === 0) {
-    return;
-  }
-  const accepted = [];
-  for (const candidate of candidates) {
-    if (accepted.length >= dynamicHostLimit) {
-      break;
-    }
-    if (accepted.some((entry) => candidate === entry || dynamicSubdomains && candidate.endsWith("." + entry))) {
-      continue;
-    }
-    try {
-      const updated = host.setDynamicHosts(accepted.concat(candidate));
-      accepted.length = 0;
-      if (Array.isArray(updated)) {
-        for (const value of updated) {
-          accepted.push(value);
-        }
-      } else {
-        accepted.push(candidate);
-      }
-    } catch (error) {
-      continue;
-    }
-  }
-  if (accepted.length > 0) {
-    try {
-      host.saveState(dynamicRefreshKey, String(Date.now()));
-    } catch (error) {
-    }
-  }
-}
-
-function forgetAccess(access) {
-  if (host.cacheGet("access") === JSON.stringify(access)) {
-    host.cacheSet("access", null, 0);
-    try {
-      host.saveState("access", "");
-    } catch (error) {
-    }
-  }
+  return parts.join("\n");
 }
 
 function transitSeedWords(text) {
@@ -572,15 +437,21 @@ function transitSeedWords(text) {
 function transitSites(body) {
   const text = transitDecodedText(body);
   const sites = [];
-  const add = (site) => {
-    site = validSite(site);
-    if (site !== "" && !transitUrls.includes(site) && !sites.includes(site)) {
+  const add = (site, allowUnknown) => {
+    site = allowUnknown ? candidateSite(site) : validSite(site);
+    if (site !== "" && site !== transitUrl && !sites.includes(site)) {
       sites.push(site);
     }
   };
+  // 线路数组是中转页正式公布的名单，新后缀也收；页面里的普通外链不收，避免广告误判。
+  try {
+    for (const site of probeLines(text, true)) {
+      add(site, true);
+    }
+  } catch (error) {}
   for (const match of allMatches(transitLiteralPattern, text, 32)) {
     const parsed = parseAddress(match[0]);
-    if (parsed) {
+    if (parsed && activeSuffixes.some((suffix) => parsed.hostname.toLowerCase().endsWith(suffix))) {
       add(match[0]);
     }
   }
@@ -591,7 +462,56 @@ function transitSites(body) {
       continue;
     }
     for (const word of words) {
-      add("https://" + word + "." + suffix);
+      add("https://" + word + "." + suffix, true);
+    }
+  }
+  // 中转页以后若改线路数组名，严格提取会漏；最后再从正文 URL/裸域名补候选。
+  // 排在正式线路数组后面，且仍要过接口验签，广告/App 域名通不过不会被采用。
+  if (sites.length > 0) return sites;
+  let genericAdded = 0;
+  const genericPatterns = [
+    /https?:\\?\/\\?\/[a-z0-9][a-z0-9.-]{2,80}\.[a-z]{2,24}/gi,
+    /\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+){2,}\b/gi
+  ];
+  for (const pattern of genericPatterns) {
+    for (const match of allMatches(pattern, text, 48)) {
+      const before = sites.length;
+      const raw = match[0].replace(/\\\//g, "/");
+      add(/^https?:\/\//i.test(raw) ? raw : "https://" + raw, true);
+      if (sites.length > before) {
+        genericAdded++;
+        if (genericAdded >= 6) return sites;
+      }
+    }
+  }
+  return sites;
+}
+
+function discoverTransitSites() {
+  const pages = [];
+  const addPage = (site) => {
+    const value = String(site || "").replace(/\/+$/, "");
+    if (value && !pages.includes(value)) pages.push(value);
+  };
+  addPage(transitUrl);
+  try {
+    for (const site of probeTransitRead()) addPage(site);
+  } catch (error) {}
+  try {
+    for (const site of probeTransitSeeds) addPage(site);
+  } catch (error) {}
+  const sites = [];
+  let fetched = 0;
+  for (const page of pages) {
+    if (fetched >= 5 || sites.length >= 6) break;
+    try {
+      const found = transitSites(host.fetchText({ url: page + "/", referer: page + "/", noCache: true }).body);
+      fetched++;
+      for (const site of found) {
+        if (!sites.includes(site)) sites.push(site);
+      }
+    } catch (error) {
+      fetched++;
     }
   }
   return sites;
@@ -716,16 +636,19 @@ function publicConfiguration(script) {
   return { key: host.hexEncode(key), iv: host.hexEncode(iv), signKey: host.hexEncode(signKey) };
 }
 
-function fetchDocument(site) {
-  const response = host.fetchText({ url: site + "/", referer: site + "/" });
-  if (response.body.length > 4 << 20) {
+function fetchDocument(site, timeoutMs) {
+  const response = timeoutMs
+    ? host.fetch({ method: "GET", url: site + "/", headers: { "User-Agent": userAgent, Referer: site + "/" }, limit: 4 << 20, timeoutMs, direct: true, followRedirects: true })
+    : host.fetchText({ url: site + "/", referer: site + "/" });
+  const body = response.body || "";
+  if (body.length > 4 << 20) {
     throw new Error("站源页面过大");
   }
-  return { document: host.parseHtml(response.body), pageUrl: response.url };
+  return { document: host.parseHtml(body), pageUrl: response.url || site + "/" };
 }
 
-function discoverConfigurationAt(site) {
-  const { document, pageUrl } = fetchDocument(site);
+function discoverConfigurationAt(site, timeoutMs) {
+  const { document, pageUrl } = fetchDocument(site, timeoutMs);
   const documentBase = documentApiBase(document);
   let apiBase = documentBase.base;
   const page = parseAddress(pageUrl);
@@ -743,9 +666,6 @@ function discoverConfigurationAt(site) {
   const entryBody = host.fetchText({ url: entry, referer: pageUrl }).body;
   if (apiBase === "") {
     apiBase = scriptApiBase(entryBody, siteOrigin);
-  }
-  if (apiBase === "" && siteOrigin !== "") {
-    apiBase = validApiBase(siteOrigin + "/api.php").base;
   }
   const imports = allMatches(moduleImportPattern, entryBody, 64)
     .map((match, index) => ({ match, index }))
@@ -798,93 +718,638 @@ function discoverConfigurationAt(site) {
   return access;
 }
 
-function discoverConfiguration() {
-  const sites = [];
-  const add = (site) => {
-    site = validSite(site);
-    if (site !== "" && activeSite(site) && !sites.includes(site)) {
-      sites.push(site);
-    }
-  };
-  add(baseUrl);
-  for (const site of backupSites) {
-    add(site);
-  }
-  for (const site of navigationData(false).origins) {
-    add(site);
-  }
+function discoverConfiguration(excludeSites) {
+  const excluded = Array.isArray(excludeSites) ? excludeSites : [];
+  const seen = {};
   let lastError = null;
-  for (const site of sites) {
+  const attempt = (site, allowUnknown) => {
+    site = allowUnknown ? candidateSite(site) : validSite(site);
+    if (site === "" || (!allowUnknown && !activeSite(site)) || seen[site] || excluded.includes(site)) {
+      return null;
+    }
+    seen[site] = true;
     try {
-      return discoverConfigurationAt(site);
+      const access = discoverConfigurationAt(site);
+      // 兜底路径和主探针一样验签：新后缀候选通不过分类接口就不采用，继续下一条。
+      if (!probeVerify(access)) {
+        lastError = new Error("野果候选线路接口验证失败");
+        return null;
+      }
+      return access;
     } catch (error) {
       lastError = error;
+      return null;
     }
+  };
+  let access = attempt(baseUrl, false);
+  if (access) return access;
+  // 中转页刚公布的线路优先于内置旧备用线，新后缀不用排在旧线后面等。
+  for (const site of discoverTransitSites()) {
+    access = attempt(site, true);
+    if (access) return access;
+  }
+  for (const site of backupSites) {
+    access = attempt(site, false);
+    if (access) return access;
   }
   throw joinedError("野果线路暂不可用，请稍后重试", lastError);
 }
 
-function storedAccess() {
-  let raw;
-  try {
-    raw = host.loadState("access");
-  } catch (error) {
-    return null;
+// ===== 探针：线路 / 网址变动自动更新 =====
+// 只负责「找当前最新可用线路」：官方永久地址 → 中转跳转页 → 发布页下发的线路数组 → 逐个验活。
+// 解码、解析、分集、播放的原有逻辑一行不动。
+const probeHome = "https://yeguodj.com";
+const probeHomeMirror = "https://www.yeguodj.com";
+const probeTransitSeeds = ["https://ygdj35.com", "https://ygdj34.com", "https://ygdj33.com", "https://ygdj15.com", "https://ygdj32.com", "https://ygdj7.com"];
+const probePoolKey = "line-pool-v107";
+const probeBeatKey = "line-beat-v107";
+const probeTransitKey = "line-transit-v107";
+const probeSyncKey = "line-sync-v108";
+const probeReportKey = "line-report-v108";
+const probeBadKey = "line-bad-v108";
+const probeSyncMs = 20 * 60 * 1000;
+const probeHomeTimeoutMs = 5000;
+const probeHomeBackoffMs = 5 * 60 * 1000;
+const probeBeatMs = 20 * 60 * 1000;
+const probeTimeoutMs = 8000;
+const probeLiveMs = 3500;
+const probeBudgetMs = 26000;
+const probeMaxSites = 18;
+const probeSkipHosts = ["localhost", "google.com", "gstatic.com", "googletagmanager.com", "googleapis.com", "jsdelivr.net", "unpkg.com", "telegram.org", "t.me", "twitter.com", "x.com", "facebook.com", "qq.com", "weixin.qq.com", "apple.com", "microsoft.com"];
+const probeLineKeyPattern = /\b(lineAry|backupLine|lineList|lineArr|siteList|domainList|domains)\b\s*=\s*\[([\s\S]{0,4000}?)\]/gi;
+const probeUrlPattern = /https?:\\?\/\\?\/[a-z0-9][a-z0-9.\-]{2,60}\.[a-z]{2,10}/gi;
+
+function probeUnescape(text) {
+  return String(text || "")
+    .replace(/\\u002[fF]/g, "/")
+    .replace(/\\u003[aA]/g, ":")
+    .replace(/\\u002[eE]/g, ".")
+    .replace(/\\\//g, "/")
+    .replace(/&amp;/g, "&");
+}
+
+function probeNormalize(raw) {
+  let text = probeUnescape(raw).trim().replace(/[)\]]"'<>,;\s]+$/, "").replace(/\/+$/, "");
+  if (text === "") {
+    return "";
   }
-  if (typeof raw !== "string" || raw === "") {
-    return null;
+  if (text.startsWith("//")) {
+    text = "https:" + text;
+  }
+  if (!/^https?:\/\//i.test(text)) {
+    // 中转页把线路写成无协议的裸域名：补成 https:// 后照常过下面的校验。
+    // 只认至少三段的子域形态；相对路径、邮箱、二级域名、正文一律不收。
+    if (text.split(".").length < 3 || !/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,24}$/i.test(text)) {
+      return "";
+    }
+    text = "https://" + text;
+  }
+  const address = parseAddress(text);
+  if (!address || !httpAddress(text) || address.userInfo || address.query !== "" || address.fragment !== "" || address.host === "") {
+    return "";
+  }
+  if (address.path.replace(/\/+$/, "") !== "") {
+    return "";
+  }
+  const hostname = address.hostname.toLowerCase();
+  if (hostname.length < 4 || hostname.length > 80 || hostname.indexOf(".") < 0 || hostname.startsWith(".") || hostname.includes("..") || !/^[a-z0-9.-]+$/.test(hostname)) {
+    return "";
+  }
+  if (probeSkipHosts.some((value) => hostname === value || hostname.endsWith("." + value))) {
+    return "";
+  }
+  // 永久域名只用来查线路，不拿它当播放/接口线路（它在国内本身就要翻墙）
+  if (hostname === "yeguodj.com" || hostname.endsWith(".yeguodj.com")) {
+    return "";
+  }
+  return "https://" + address.host.toLowerCase();
+}
+
+function probePoolRead() {
+  const raw = host.cacheGet(probePoolKey);
+  if (raw === null) {
+    return [];
+  }
+  try {
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.filter((row) => isRecord(row) && typeof row.site === "string").slice(0, 16) : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function probePoolWrite(site) {
+  if (site === "") {
+    return;
+  }
+  const list = probePoolRead().filter((row) => row.site !== site);
+  list.unshift({ site, at: Date.now() });
+  host.cacheSet(probePoolKey, JSON.stringify(list.slice(0, 16)), 18 * 24 * 60 * 60 * 1000);
+}
+
+function probeTransitRead() {
+  const raw = host.cacheGet(probeTransitKey);
+  if (raw === null) {
+    return [];
+  }
+  try {
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.filter((value) => typeof value === "string").slice(0, 8) : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function probeTransitWrite(site) {
+  if (site === "") {
+    return;
+  }
+  const list = probeTransitRead().filter((value) => value !== site);
+  list.unshift(site);
+  host.cacheSet(probeTransitKey, JSON.stringify(list.slice(0, 8)), 30 * 24 * 60 * 60 * 1000);
+}
+
+function probeBadRead() {
+  const raw = host.cacheGet(probeBadKey);
+  if (raw === null) {
+    return {};
   }
   try {
     const value = JSON.parse(raw);
-    if (!isRecord(value) || typeof value.savedAt !== "number" || !isRecord(value.access)) {
-      return null;
+    return isRecord(value) ? value : {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function probeBadMark(site) {
+  const address = parseAddress(String(site || ""));
+  if (!address || address.host === "") {
+    return;
+  }
+  const table = probeBadRead();
+  table[address.host] = Date.now();
+  host.cacheSet(probeBadKey, JSON.stringify(table), 60 * 60 * 1000);
+}
+
+function probeBadCheck(site) {
+  const address = parseAddress(String(site || ""));
+  if (!address || address.host === "") {
+    return false;
+  }
+  const at = Number(probeBadRead()[address.host]);
+  return isFinite(at) && at > 0 && Date.now() - at < 10 * 60 * 1000;
+}
+
+function probeFetchPage(url, timeoutMs) {
+  const address = parseAddress(url);
+  const referer = address ? address.scheme + "://" + address.host + "/" : url;
+  const response = host.fetch({
+    method: "GET",
+    url,
+    headers: { "User-Agent": userAgent, Referer: referer },
+    limit: 4 << 20,
+    timeoutMs: timeoutMs || probeTimeoutMs,
+    direct: true,
+    followRedirects: true,
+  });
+  return { body: response.body || "", url: response.url || url, status: response.status };
+}
+
+// 返回 HEAD 耗时（毫秒），0 表示没活；心跳判断沿用真值语义，排序时直接比大小。
+function probeLive(site) {
+  if (site === "") {
+    return 0;
+  }
+  const started = Date.now();
+  try {
+    const response = host.fetch({
+      method: "HEAD",
+      url: site + "/",
+      headers: { "User-Agent": userAgent },
+      timeoutMs: probeLiveMs,
+      direct: true,
+      followRedirects: true,
+    });
+    return response.status > 0 && response.status < 500 ? Math.max(1, Date.now() - started) : 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function probeLines(text, strictOnly) {
+  const lines = [];
+  const add = (raw) => {
+    const site = probeNormalize(raw);
+    if (site !== "" && !lines.includes(site)) {
+      lines.push(site);
     }
-    const age = Date.now() - value.savedAt;
-    return age < 0 || age >= accessTtlMs ? null : value.access;
+  };
+  for (const match of allMatches(probeLineKeyPattern, text, 8)) {
+    for (const item of allMatches(/["']([^"'\r\n]{3,220})["']/g, match[2], 24)) {
+      add(item[1]);
+    }
+  }
+  if (lines.length === 0 && strictOnly !== true) {
+    for (const match of allMatches(probeUrlPattern, text, 48)) {
+      add(match[0]);
+    }
+  }
+  if (lines.length === 0 && strictOnly !== true) {
+    // 中转页常把三条线路直接写成无协议的裸域名（如 2189fb.mwfygywc.cc），
+    // 带协议 URL 一个都没有时才认；交给 probeNormalize 补协议并照常过全部校验。
+    for (const match of allMatches(/\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+){2,}\b/gi, text, 24)) {
+      add(match[0]);
+    }
+  }
+  return lines;
+}
+
+function probeHomeTransits() {
+  const found = [];
+  const add = (value) => {
+    const site = probeNormalize(value);
+    if (site === "" || site === probeHome || found.includes(site)) return;
+    // 「最新地址」链接同样过过滤，防广告链投毒（见 probePermanentReport 注释）。
+    const address = parseAddress(site);
+    const host = address ? address.hostname.toLowerCase() : "";
+    const looksTransit = /(^|\.)ygdj[0-9]*\./.test(host) || host.indexOf("yeguo") >= 0 ||
+      activeSuffixes.some((suffix) => host.endsWith(suffix));
+    if (!looksTransit) return;
+    found.push(site);
+  };
+  for (const entry of [probeHome + "/", probeHomeMirror + "/", probeHome + "/home-road/"]) {
+    let page;
+    try {
+      page = probeFetchPage(entry, probeHomeTimeoutMs);
+    } catch (error) {
+      continue;
+    }
+    const text = transitDecodedText(probeUnescape(page.body));
+    for (const match of allMatches(/最新地址[\s\S]{0,160}?href=["']([^"']{6,200})["']/gi, text, 6)) {
+      add(match[1]);
+    }
+    for (const match of allMatches(/最新地址[\s\S]{0,240}?(https?:\/\/[a-z0-9.-]+\.[a-z]{2,24})/gi, text, 6)) {
+      add(match[1]);
+    }
+    for (const match of allMatches(probeUrlPattern, text, 40)) {
+      add(match[0]);
+    }
+    if (found.length > 0) {
+      break;
+    }
+  }
+  return found.slice(0, 8);
+}
+
+function probeLinesFromTransits(list, maxTry) {
+  const lines = [];
+  const add = (site) => {
+    const value = probeNormalize(site);
+    if (value !== "" && !lines.includes(value)) {
+      lines.push(value);
+    }
+  };
+  const seen = [];
+  const limit = maxTry || 3;
+  for (const transit of list) {
+    if (seen.length >= limit) {
+      break;
+    }
+    const site = probeNormalize(transit);
+    if (site === "" || seen.includes(site) || probeBadCheck(site)) {
+      continue;
+    }
+    seen.push(site);
+    let found;
+    try {
+      const text = transitDecodedText(probeUnescape(probeFetchPage(site + "/", probeTimeoutMs).body));
+      found = probeLines(text, true);
+      if (found.length === 0 && /野果|ygdj/i.test(text)) {
+        // 真发布页没写 lineAry 类数组时才退回通用提取；无野果标记的页面（广告/外链站）
+        // 一个域名都不捞，免得把垃圾外链当线路逐个探活卡死冷启动。
+        found = probeLines(text);
+      }
+    } catch (error) {
+      probeBadMark(site);
+      continue;
+    }
+    if (found.length === 0) {
+      probeBadMark(site);
+      continue;
+    }
+    probeTransitWrite(site);
+    for (const line of found) {
+      add(line);
+    }
+    if (lines.length >= 8) {
+      break;
+    }
+  }
+  return lines;
+}
+
+function probeDirectLines() {
+  return probeLinesFromTransits(probeHomeTransits().concat(probeTransitRead(), probeTransitSeeds), 6);
+}
+
+// 每次联网都先拜访一遍永久域名：读它当前公布的「最新地址」，顺带把发布页上的线路数组取回来。
+// 永久域名打不开不算故障——直接退回上一轮记录 / 历史线路池，业务照跑。
+function probePermanentReport() {
+  const report = { at: Date.now(), home: "", transits: [], lines: [] };
+  const addTransit = (raw, rank) => {
+    const site = probeNormalize(raw);
+    if (site === "" || report.transits.includes(site) || probeBadCheck(site)) {
+      return;
+    }
+    // 所有候选一律只认「发布页/跳转页」形态：永久域首页「最新地址」后面可能塞广告链
+    // （2026-12-12 实测链到 91porn 入口页），不滤就会把垃圾站当最高优先级中转页。
+    const address = parseAddress(site);
+    const host = address ? address.hostname.toLowerCase() : "";
+    const looksTransit = /(^|\.)ygdj[0-9]*\./.test(host) || host.indexOf("yeguo") >= 0 || activeSuffixes.some((suffix) => host.endsWith(suffix));
+    if (!looksTransit) {
+      return;
+    }
+    if (rank === 0) {
+      report.transits.unshift(site);
+    } else {
+      report.transits.push(site);
+    }
+  };
+  for (const entry of [probeHome + "/", probeHomeMirror + "/", probeHome + "/home-road/"]) {
+    let page;
+    try {
+      page = probeFetchPage(entry, probeHomeTimeoutMs);
+    } catch (error) {
+      continue;
+    }
+    if (!page || !page.body) {
+      continue;
+    }
+    report.home = entry;
+    const text = transitDecodedText(probeUnescape(page.body));
+    for (const match of allMatches(/最新地址[\s\S]{0,160}?href=["']([^"']{6,200})["']/gi, text, 6)) {
+      addTransit(match[1], 0);
+    }
+    for (const match of allMatches(/最新地址[\s\S]{0,240}?(https?:\/\/[a-z0-9.-]+\.[a-z]{2,24})/gi, text, 6)) {
+      addTransit(match[1], 0);
+    }
+    for (const match of allMatches(/href=["']([^"']{6,200})["']/gi, text, 90)) {
+      addTransit(match[1], 2);
+    }
+    for (const line of probeLines(text, true)) {
+      if (!report.lines.includes(line)) {
+        report.lines.push(line);
+      }
+    }
+    if (report.transits.length > 0 || report.lines.length > 0) {
+      break;
+    }
+  }
+  report.transits = report.transits.slice(0, 6);
+  for (const transit of probeTransitRead()) {
+    if (!report.transits.includes(transit) && !probeBadCheck(transit)) {
+      report.transits.push(transit);
+    }
+  }
+  host.cacheSet(probeReportKey, JSON.stringify(report), 60 * 60 * 1000);
+  return report;
+}
+
+function probeSyncReport() {
+  const saved = host.cacheGet(probeReportKey);
+  if (saved === null) {
+    return null;
+  }
+  try {
+    const report = JSON.parse(saved);
+    return isRecord(report) && Array.isArray(report.transits) ? report : null;
   } catch (error) {
     return null;
   }
 }
 
-function rememberAccess(access) {
-  host.cacheSet("access", JSON.stringify(access), accessTtlMs);
+// force = 这次请求已经失败，必须重找线路（不看时间闸门）
+function probeSync(force) {
+  const now = Date.now();
+  const last = Number(host.cacheGet(probeSyncKey));
+  if (!force && isFinite(last) && last > 0 && now - last < probeSyncMs) {
+    return null;
+  }
+  host.cacheSet(probeSyncKey, String(now), 30 * 60 * 1000);
+
+  if (!force) {
+    // 保守探针：当前线路未到 6 小时复用上限且心跳新鲜（或 HEAD 还活着）时，
+    // 直接沿用，不拜访永久域名、不拉中转页，避免高频规律请求招风控。
+    // 线路真死了才落到下面的全量同步；接口失败走 force 通道，不受此影响。
+    const cachedAccess = host.cacheGet("access-v106");
+    if (cachedAccess !== null) {
+      try {
+        const access = JSON.parse(cachedAccess);
+        const root = access && typeof access.base === "string" ? probeBaseRoot(access.base) : "";
+        const reused = access && isFinite(access.at) && access.at > 0 && now - access.at < probeStaleMs;
+        if (root !== "" && reused) {
+          const beat = Number(host.cacheGet(probeBeatKey));
+          if (isFinite(beat) && beat > 0 && now - beat < probeBeatMs) {
+            return access;
+          }
+          if (probeLive(root)) {
+            host.cacheSet(probeBeatKey, String(now), 2 * probeBeatMs);
+            return access;
+          }
+        }
+      } catch (error) {}
+    }
+  }
+
+  let report = null;
   try {
-    host.saveState("access", JSON.stringify({ savedAt: Date.now(), access }));
+    report = probePermanentReport();
   } catch (error) {
-    return;
+    report = null;
+  }
+  if (report === null || report.home === "") {
+    // 永久域名这次没打通（国内常被墙）：用上一轮记录顶上，并退避 5 分钟，别每个请求都卡一次
+    report = probeSyncReport();
+    host.cacheSet(probeSyncKey, String(now - probeSyncMs + probeHomeBackoffMs), 30 * 60 * 1000);
+  }
+  const freshLines = report !== null && Array.isArray(report.lines) ? report.lines.slice(0, 8) : [];
+  const freshTransits = report !== null && Array.isArray(report.transits) ? report.transits : [];
+
+  let access = null;
+  const cached = host.cacheGet("access-v106");
+  if (cached !== null) {
+    try {
+      access = JSON.parse(cached);
+    } catch (error) {
+      access = null;
+    }
+  }
+
+  if (access !== null && access !== undefined && typeof access.base === "string" && access.base !== "") {
+    const root = probeBaseRoot(access.base);
+    const beat = Number(host.cacheGet(probeBeatKey));
+    const beatFresh = isFinite(beat) && beat > 0 && now - beat < probeBeatMs;
+    const reused = isFinite(access.at) && access.at > 0 && now - access.at < probeStaleMs;
+    if (root !== "" && reused && ((beatFresh && force !== true) || probeLive(root))) {
+      // 当前线路还活着且未到复用上限：只刷新心跳，不切线路（6 小时内别折腾随机子域）
+      host.cacheSet(probeBeatKey, String(now), 2 * probeBeatMs);
+      return access;
+    }
+    host.cacheSet("access-v106", null, 0);
+  }
+
+  const seeds = freshLines.length > 0 ? freshLines : probeLinesFromTransits(freshTransits, 6);
+  return host.exclusive(() => probeWalk(seeds));
+}
+
+function probeVerify(access) {
+  try {
+    callWith(access, "/api/home/contentOptions", {});
+    return true;
+  } catch (error) {
+    return !!(error && error.business);
+  }
+}
+
+function probeStore(access) {
+  access.at = Date.now();
+  host.cacheSet("access-v106", JSON.stringify(access), accessTtlMs);
+  host.cacheSet(probeBeatKey, String(access.at), 2 * probeBeatMs);
+  probePoolWrite(probeNormalize(access.site));
+}
+
+function probeWalk(seedLines) {
+  const deadline = Date.now() + probeBudgetMs;
+  const tried = [];
+  let lastError = null;
+  const attempt = (site, liveMs) => {
+    const value = probeNormalize(site);
+    if (value === "" || tried.includes(value) || tried.length >= probeMaxSites || Date.now() > deadline) {
+      return null;
+    }
+    tried.push(value);
+    // liveMs >= 0：这一轮已经 HEAD 测过活，直接复用；未测速的兜底候选才补测一次。
+    const alive = liveMs >= 0 ? liveMs > 0 : probeLive(value);
+    if (!alive) {
+      return null;
+    }
+    try {
+      const access = discoverConfigurationAt(value, probeTimeoutMs);
+      if (!probeVerify(access)) {
+        return null;
+      }
+      probeStore(access);
+      return access;
+    } catch (error) {
+      lastError = error;
+      return null;
+    }
+  };
+  const stages = [
+    () => {
+      // 同一批最新线路先各测一次 HEAD（原本就要测，不额外加请求），按耗时升序排，
+      // 最快的排前面；验签仍从最快那条开始，命中即落地，不改成全量重验。
+      const scored = [];
+      const seeds = Array.isArray(seedLines) ? seedLines.slice(0, 6) : [];
+      for (const site of seeds) {
+        const value = probeNormalize(site);
+        if (value === "" || scored.some((row) => row.site === value)) {
+          continue;
+        }
+        if (Date.now() > deadline) {
+          break;
+        }
+        scored.push({ site: value, ms: probeLive(value) });
+      }
+      scored.sort((a, b) => (a.ms > 0 ? a.ms : Infinity) - (b.ms > 0 ? b.ms : Infinity));
+      return scored;
+    },
+    () => probeDirectLines(),
+    () => probePoolRead().map((row) => row.site),
+    // base/旧备用线不在这里抢先：后面兜底会先试中转页最新线路，再试旧备用线。
+  ];
+  for (const stage of stages) {
+    let sites;
+    try {
+      sites = stage();
+    } catch (error) {
+      continue;
+    }
+    for (const site of sites) {
+      const ranked = isRecord(site) && typeof site.site === "string";
+      const access = attempt(ranked ? site.site : site, ranked ? site.ms : -1);
+      if (access !== null) {
+        return access;
+      }
+      if (Date.now() > deadline) {
+        break;
+      }
+    }
+  }
+  // 主探针因条数/时间预算没轮到的中转新线，兜底再试一轮；已试过的排除，避免重复。
+  try {
+    return discoverConfiguration(tried);
+  } catch (fallbackError) {
+    throw joinedError("野果线路暂不可用，请稍后重试", lastError || fallbackError);
+  }
+}
+
+function probeBaseRoot(base) {
+  const address = parseAddress(String(base || ""));
+  return address ? address.scheme + "://" + address.host : "";
+}
+
+function probeBeat(access) {
+  const beat = Number(host.cacheGet(probeBeatKey));
+  if (isFinite(beat) && beat > 0 && Date.now() - beat < probeBeatMs) {
+    return true;
+  }
+  const root = access ? probeBaseRoot(access.base) : "";
+  if (root !== "" && probeLive(root)) {
+    host.cacheSet(probeBeatKey, String(Date.now()), 2 * probeBeatMs);
+    return true;
+  }
+  return false;
+}
+
+function probeRecover(access) {
+  try {
+    return probeWalk();
+  } catch (error) {
+    if (access !== null && access !== undefined && access.base) {
+      return access;
+    }
+    throw error;
   }
 }
 
 function configuration() {
-  const cached = host.cacheGet("access");
+  const cached = host.cacheGet("access-v106");
   if (cached !== null) {
-    return JSON.parse(cached);
-  }
-  const stored = storedAccess();
-  if (stored !== null) {
-    host.cacheSet("access", JSON.stringify(stored), accessTtlMs);
-    return stored;
+    const access = JSON.parse(cached);
+    if (probeBeat(access)) {
+      return access;
+    }
+    return host.exclusive(() => probeRecover(access));
   }
   return host.exclusive(() => {
-    const current = host.cacheGet("access");
+    const current = host.cacheGet("access-v106");
     if (current !== null) {
-      return JSON.parse(current);
+      const access = JSON.parse(current);
+      if (probeBeat(access)) {
+        return access;
+      }
+      return probeRecover(access);
     }
-    ensureDynamicHosts(false);
-    const access = discoverConfiguration();
-    rememberAccess(access);
-    return access;
+    return probeWalk();
   });
 }
 
 function siteUrl() {
-  const cached = host.cacheGet("access");
-  if (cached !== null) {
-    const access = JSON.parse(cached);
-    return access !== null && access.site !== "" ? access.site : baseUrl;
-  }
-  const stored = storedAccess();
-  return stored !== null && stored.site !== "" ? stored.site : baseUrl;
+  const cached = host.cacheGet("access-v106");
+  const access = cached === null ? null : JSON.parse(cached);
+  return access !== null && access.site !== "" ? access.site : baseUrl;
 }
 
 function decodeObject(text) {
@@ -958,68 +1423,98 @@ function decodeResponse(body, access) {
   if (sealed.length === 0 || sealed.length % 16 !== 0) {
     return null;
   }
-  const plain = unpad(host.aesCbcDecrypt(host.hexDecode(access.key), host.hexDecode(access.iv), sealed));
-  return plain === null ? null : decodeObject(host.utf8Decode(plain));
+  let raw;
+  try {
+    raw = host.aesCbcDecrypt(host.hexDecode(access.key), host.hexDecode(access.iv), sealed);
+  } catch (error) {
+    return null;
+  }
+  // 2026-12 起服务端不再补 PKCS7：明文直接以 "}" 收尾，块尾是零字节。
+  // 先按原样解析；失败才退回旧的去填充路径，两版都能解。
+  let decoded = decodeObject(host.utf8Decode(raw));
+  if (decoded === null) {
+    const plain = unpad(raw);
+    decoded = plain === null ? null : decodeObject(host.utf8Decode(plain));
+  }
+  return decoded;
 }
 
 function call(route, parameters) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    let access;
-    try {
-      access = configuration();
-    } catch (error) {
-      if (attempt === 0 && !error.backoff) {
-        ensureDynamicHosts(true);
-        continue;
-      }
-      throw error;
-    }
-    const values = { bundleId: "com.pwa.mater", version: "1.3.2", oauth_type: "web", language: "zh", via: "pwa", oauth_id: access.identifier, trace_id: access.identifier, token: "" };
-    Object.assign(values, parameters);
-    const method = route === "/api/home/contentOptions" ? "GET" : "POST";
-    let address = access.base + route;
-    const site = firstNonEmpty(access.site, baseUrl);
-    const headers = { "User-Agent": userAgent, Accept: "application/json, text/plain, */*", Origin: site, Referer: site + "/" };
-    const request = { method, url: address, headers, limit: 8 << 20, timeoutMs: 30000, direct: true, followRedirects: true };
-    if (method === "GET") {
-      request.url = address + "?" + encodeQuery(values);
-    } else {
-      headers["Content-Type"] = "application/x-www-form-urlencoded";
-      request.body = encodeQuery(values);
-    }
-    let response;
-    try {
-      response = host.fetch(request);
-    } catch (error) {
-      if (attempt === 0 && !error.backoff) {
-        forgetAccess(access);
-        ensureDynamicHosts(true);
-        continue;
-      }
-      throw error;
-    }
-    const payload = decodeResponse(response.body, access);
-    if (payload === null) {
-      if (attempt === 0) {
-        forgetAccess(access);
-        ensureDynamicHosts(true);
-        continue;
-      }
-      throw new Error(decodeFailure);
-    }
-    const status = mapString(payload, "status");
-    if (status !== "1") {
-      if (status === "-1") {
-        throw new Error("野果当前内容需要站源授权");
-      }
-      throw new Error("野果请求未完成：" + (truncate(cleanText(mapString(payload, "msg")), 180) || "请稍后重试"));
-    }
-    if (!isRecord(payload.data)) {
-      throw new Error("野果返回的数据格式无效");
-    }
-    return payload.data;
+  // 保守探针：活线不拜访永久域名，20 分钟闸门；失败才强制全量跟线
+  try {
+    probeSync(false);
+  } catch (syncError) {
+    // 探针永远不许挡住正事
   }
-  throw new Error(decodeFailure);
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return callWith(configuration(), route, parameters);
+    } catch (error) {
+      if (error && error.business) {
+        throw error;
+      }
+      lastError = error;
+      if (attempt === 0) {
+        // 首次失败：心跳作废 + 立刻重访永久域名，不看时间闸门
+        host.cacheSet(probeBeatKey, "0", 1);
+        try {
+          probeSync(true);
+        } catch (syncError) {
+          // 忽略，交给下一轮重试
+        }
+        continue;
+      }
+      if (attempt === 1) {
+        // 仍失败：清掉线路缓存，现场跑一遍探针（永久地址 → 中转 → 发布页线路）
+        host.cacheSet("access-v106", null, 0);
+        try {
+          probeWalk();
+        } catch (probeError) {
+          throw lastError;
+        }
+      }
+    }
+  }
+  throw lastError || new Error(decodeFailure);
+}
+
+function callWith(access, route, parameters) {
+  const values = { bundleId: "com.pwa.mater", version: "1.3.2", oauth_type: "web", language: "zh", via: "pwa", oauth_id: access.identifier, trace_id: access.identifier, token: "" };
+  Object.assign(values, parameters);
+  const method = route === "/api/home/contentOptions" ? "GET" : "POST";
+  const address = access.base + route;
+  const site = firstNonEmpty(access.site, baseUrl);
+  const headers = { "User-Agent": userAgent, Accept: "application/json, text/plain, */*", Origin: site, Referer: site + "/" };
+  const request = { method, url: address, headers, limit: 8 << 20, timeoutMs: 30000, direct: true, followRedirects: true };
+  if (method === "GET") {
+    request.url = address + "?" + encodeQuery(values);
+  } else {
+    headers["Content-Type"] = "application/x-www-form-urlencoded";
+    request.body = encodeQuery(values);
+  }
+  const response = host.fetch(request);
+  const payload = decodeResponse(response.body, access);
+  if (payload === null) {
+    if (host.cacheGet("access-v106") === JSON.stringify(access)) {
+      host.cacheSet("access-v106", null, 0);
+    }
+    throw new Error(decodeFailure);
+  }
+  const status = mapString(payload, "status");
+  if (status !== "1") {
+    const failure = status === "-1"
+      ? new Error("野果当前内容需要站源授权")
+      : new Error("野果请求未完成：" + (truncate(cleanText(mapString(payload, "msg")), 180) || "请稍后重试"));
+    failure.business = true;
+    throw failure;
+  }
+  if (!isRecord(payload.data)) {
+    const failure = new Error("野果返回的数据格式无效");
+    failure.business = true;
+    throw failure;
+  }
+  return payload.data;
 }
 
 function dramaFromRow(row, site) {
@@ -1085,6 +1580,19 @@ function fetchCatalogPage(page, category, query) {
   if (page < 1 || page > 1000000 || byteLength(query) > 1024 || (category !== "" && !validCategory(category))) {
     throw new Error("野果目录查询参数无效");
   }
+  const listCacheKey = query === "" && page === 1 ? "list-v176-" + (category || "home") : "";
+  if (listCacheKey !== "") {
+    try {
+      const cachedList = host.cacheGet(listCacheKey);
+      if (cachedList !== null) {
+        const parsedList = JSON.parse(cachedList);
+        if (parsedList && Array.isArray(parsedList.items) && parsedList.items.length > 0 &&
+            Date.now() - Number(parsedList.at || 0) < 3 * 60 * 1000) {
+          return { items: parsedList.items, hasMore: parsedList.hasMore === true, total: parsedList.total };
+        }
+      }
+    } catch (cacheError) {}
+  }
   let route = "/api/theater/exploreList";
   const values = { page: String(page), limit: "20" };
   if (query !== "") {
@@ -1136,7 +1644,18 @@ function fetchCatalogPage(page, category, query) {
     seen.add(drama.id);
     items.push(drama);
   }
-  return { items, hasMore };
+  const result = { items, hasMore };
+  // 目录接口自己带 total，这就是「全部」分类从第一页到最后一页的作品数。
+  // 分类页 / 搜索页是它的子集，不带 —— 否则切到分类会把站源总量换成子集的数量。
+  if (category === "" && query === "" && totalValid) {
+    result.total = total.value;
+  }
+  if (listCacheKey !== "" && items.length > 0) {
+    try {
+      host.cacheSet(listCacheKey, JSON.stringify({ items: items, hasMore: hasMore, total: result.total, at: Date.now() }), 3 * 60 * 1000);
+    } catch (cacheError) {}
+  }
+  return result;
 }
 
 function episodePage(site, id, episode) {
@@ -1160,10 +1679,170 @@ function mediaQuality(resolution) {
   return Math.min(width.value, height.value);
 }
 
+// 野果封面为 AES-CBC 加密图，app 凭 coverDecrypt 规则解密显示（2026-12-14 对照第三方 2.0.0 补齐）。
+const coverDecryptRule = {
+  type: "aes-cbc",
+  key: "66356439363564663735333336323730",
+  iv: "39376236303339346162633266626531",
+  padding: "pkcs7"
+};
+const plaintextCoverMarkers = [
+  "/static/images/social-covers/",
+  "/static/images/og/",
+  "/static/images/backgrounds/",
+  "/images/brand/"
+];
+
+function coverDecrypt(address) {
+  const text = typeof address === "string" ? address.trim() : "";
+  if (text === "") return null;
+  const normalized = text.startsWith("//") ? "https:" + text : text;
+  if (!/^https?:\/\//i.test(normalized)) return null;
+  const lower = normalized.toLowerCase();
+  for (let i = 0; i < plaintextCoverMarkers.length; i++) {
+    if (lower.indexOf(plaintextCoverMarkers[i]) !== -1) return null;
+  }
+  return {
+    type: coverDecryptRule.type,
+    key: coverDecryptRule.key,
+    iv: coverDecryptRule.iv,
+    padding: coverDecryptRule.padding
+  };
+}
+
+// 通用封面解密器：抓加密图 -> AES-ECB/CBC 解密 -> data URL。规则由各模块传入。
+var __sbox = null, __invSbox = null;
+function __initSbox() {
+  if (__sbox) return;
+  __sbox = new Array(256); __invSbox = new Array(256);
+  var p = 1, q = 1;
+  do {
+    p = p ^ ((p << 1) & 0xff) ^ (p & 0x80 ? 0x1b : 0);
+    q ^= (q << 1) & 0xff; q ^= (q << 2) & 0xff; q ^= (q << 4) & 0xff;
+    q &= 0xff;
+    if (q & 0x80) q ^= 0x09;
+    q &= 0xff;
+    var x = q, s = q;
+    for (var i = 0; i < 4; i++) { x = ((x << 1) | (x >> 7)) & 0xff; s ^= x; }
+    s = (s ^ 0x63) & 0xff;
+    __sbox[p] = s; __invSbox[s] = p;
+  } while (p !== 1);
+  __sbox[0] = 0x63; __invSbox[0x63] = 0;
+}
+function __expandKey(key) {
+  __initSbox();
+  var w = new Array(176);
+  for (var i = 0; i < 16; i++) w[i] = key[i];
+  var rcon = 1;
+  for (var i = 16; i < 176; i += 4) {
+    var t = [w[i-4], w[i-3], w[i-2], w[i-1]];
+    if (i % 16 === 0) {
+      t = [__sbox[t[1]] ^ rcon, __sbox[t[2]], __sbox[t[3]], __sbox[t[0]]];
+      rcon = ((rcon << 1) ^ (rcon & 0x80 ? 0x1b : 0)) & 0xff;
+    }
+    for (var j = 0; j < 4; j++) w[i+j] = w[i-16+j] ^ t[j];
+  }
+  return w;
+}
+function __xtime(a) { return ((a << 1) ^ (a & 0x80 ? 0x1b : 0)) & 0xff; }
+function __mul(a, b) { var r = 0; while (b) { if (b & 1) r ^= a; a = __xtime(a); b >>= 1; } return r; }
+function __decryptBlock(block, w) {
+  var s = block.slice();
+  function addRound(r) { for (var i = 0; i < 16; i++) s[i] ^= w[r*16+i]; }
+  function invShiftRows() {
+    var t = s.slice();
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 4; c++) s[c*4+r] = t[((c-r+4)%4)*4+r];
+  }
+  function invSubBytes() { for (var i = 0; i < 16; i++) s[i] = __invSbox[s[i]]; }
+  function invMixColumns() {
+    for (var c = 0; c < 4; c++) {
+      var a = s.slice(c*4, c*4+4);
+      s[c*4]   = __mul(a[0],14) ^ __mul(a[1],11) ^ __mul(a[2],13) ^ __mul(a[3],9);
+      s[c*4+1] = __mul(a[0],9)  ^ __mul(a[1],14) ^ __mul(a[2],11) ^ __mul(a[3],13);
+      s[c*4+2] = __mul(a[0],13) ^ __mul(a[1],9)  ^ __mul(a[2],14) ^ __mul(a[3],11);
+      s[c*4+3] = __mul(a[0],11) ^ __mul(a[1],13) ^ __mul(a[2],9)  ^ __mul(a[3],14);
+    }
+  }
+  addRound(10);
+  for (var round = 9; round >= 1; round--) { invShiftRows(); invSubBytes(); addRound(round); invMixColumns(); }
+  invShiftRows(); invSubBytes(); addRound(0);
+  return s;
+}
+function aesDecryptBytes(data, key, iv, mode) {
+  var w = __expandKey(key);
+  var out = new Array(data.length);
+  var prev = iv ? iv.slice() : new Array(16).fill(0);
+  for (var off = 0; off < data.length; off += 16) {
+    var block = data.slice(off, off + 16);
+    var dec = __decryptBlock(block, w);
+    for (var i = 0; i < 16; i++) out[off+i] = mode === "cbc" ? dec[i] ^ prev[i] : dec[i];
+    prev = block;
+  }
+  var pad = out[out.length - 1];
+  if (pad >= 1 && pad <= 16) out.length -= pad;
+  return out;
+}
+function bytesToBase64(bytes) {
+  var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  var out = "";
+  for (var i = 0; i < bytes.length; i += 3) {
+    var a = bytes[i], b = i+1 < bytes.length ? bytes[i+1] : 0, c = i+2 < bytes.length ? bytes[i+2] : 0;
+    out += chars[a >> 2] + chars[((a & 3) << 4) | (b >> 4)] +
+      (i+1 < bytes.length ? chars[((b & 15) << 2) | (c >> 6)] : "=") +
+      (i+2 < bytes.length ? chars[c & 63] : "=");
+  }
+  return out;
+}
+function decryptCoverToDataUrl(url, rule) {
+  var res = host.fetch({ method: "GET", url: url, headers: { "User-Agent": userAgent }, limit: 8 << 20, timeoutMs: 15000, direct: true, followRedirects: true });
+  if (!res || typeof res.body !== "string" || res.body.length === 0) return "";
+  var body = res.body;
+  var bytes = new Array(body.length);
+  for (var i = 0; i < body.length; i++) bytes[i] = body.charCodeAt(i) & 0xff;
+  if (bytes.length % 16 !== 0) return "";
+  var key = [];
+  for (var i = 0; i < rule.key.length; i += 2) key.push(parseInt(rule.key.substr(i, 2), 16));
+  var iv = [];
+  for (var i = 0; i < (rule.iv || "").length; i += 2) iv.push(parseInt(rule.iv.substr(i, 2), 16));
+  var plain = aesDecryptBytes(bytes, key, iv.length === 16 ? iv : null, rule.type === "aes-cbc" ? "cbc" : "ecb");
+  var mime = "image/jpeg";
+  if (plain[0] === 0x89 && plain[1] === 0x50) mime = "image/png";
+  else if (plain[0] === 0xff && plain[1] === 0xd8) mime = "image/jpeg";
+  else if (plain[0] === 0x47 && plain[1] === 0x49) mime = "image/gif";
+  else return "";
+  return "data:" + mime + ";base64," + bytesToBase64(plain);
+}
+
+
+function coverAddressExport(drama, id) {
+  var cover = drama !== null && typeof drama === "object" ? (drama.cover || drama.coverUrl || "") : "";
+  if (typeof cover !== "string" || cover === "") return cover;
+  try {
+    var rule = coverDecrypt(cover);
+    if (rule) {
+      var dataUrl = decryptCoverToDataUrl(cover, rule);
+      if (dataUrl !== "") return dataUrl;
+    }
+  } catch (error) {}
+  return cover;
+}
+
 module.exports = {
   validCategory,
+  coverDecrypt,
+  coverAddress: coverAddressExport,
 
   categories() {
+    try {
+      const cachedCats = host.cacheGet("cats-v178");
+      if (cachedCats !== null) {
+        const parsedCats = JSON.parse(cachedCats);
+        if (parsedCats && Array.isArray(parsedCats.cats) && parsedCats.cats.length > 0 &&
+            Date.now() - Number(parsedCats.at || 0) < 18 * 60 * 1000) {
+          return parsedCats.cats;
+        }
+      }
+    } catch (cacheError) {}
     const data = call("/api/home/contentOptions", {});
     const filters = data.video_filter;
     if (!isRecord(filters)) {
@@ -1195,11 +1874,52 @@ module.exports = {
     if (categories.length === 0) {
       throw new Error("野果暂未返回分类");
     }
+    try {
+      host.cacheSet("cats-v178", JSON.stringify({ cats: categories, at: Date.now() }), 18 * 60 * 1000);
+    } catch (cacheError) {}
     return categories;
   },
 
   catalogPage(page, category) {
     return fetchCatalogPage(page, category, "");
+  },
+
+  rankingPage(boardId, page) {
+    const board = typeof boardId === "string" && boardId !== "" ? boardId : "week";
+    if (board !== "week" && board !== "month") {
+      throw new Error("野果未知榜单：" + board);
+    }
+    if (page < 1 || page > 1000000) {
+      throw new Error("野果榜单分页参数无效");
+    }
+    const data = call("/api/theater/videoRank", { page: String(page), limit: "20", rank: board });
+    const rows = data.list;
+    if (!Array.isArray(rows) || rows.length > 500) {
+      throw new Error("野果榜单格式无效");
+    }
+    const site = siteUrl();
+    const items = [];
+    const seen = new Set();
+    let offset = (page - 1) * 20;
+    for (const row of rows) {
+      let drama;
+      try {
+        drama = dramaFromRow(isRecord(row) ? row : {}, site);
+      } catch (error) {
+        continue;
+      }
+      if (seen.has(drama.sourceId)) continue;
+      seen.add(drama.sourceId);
+      offset += 1;
+      items.push({ rank: offset, drama });
+    }
+    const total = webInteger(firstPresent(data, "total", "count"), 100000000);
+    const result = { items, hasMore: rows.length >= 20 };
+    if (total.valid && total.value > 0) {
+      result.totalPages = Math.ceil(total.value / 20);
+      result.hasMore = page < result.totalPages;
+    }
+    return result;
   },
 
   search(page, query) {
@@ -1210,6 +1930,16 @@ module.exports = {
     if (!numericIdPattern.test(sourceId)) {
       throw new Error("野果剧集 ID 无效");
     }
+    const detailKey = "detail-v171-" + sourceId;
+    try {
+      const cachedDetail = host.cacheGet(detailKey);
+      if (cachedDetail !== null) {
+        const parsedDetail = JSON.parse(cachedDetail);
+        if (parsedDetail && parsedDetail.drama && Array.isArray(parsedDetail.chapters) && parsedDetail.chapters.length > 0) {
+          return parsedDetail;
+        }
+      }
+    } catch (cacheError) {}
     const row = call("/api/playlet/detail", { video_id: sourceId, id: sourceId, episode_id: "0", related_limit: "0" });
     const site = siteUrl();
     const drama = dramaFromRow(row, site);
@@ -1246,7 +1976,11 @@ module.exports = {
       });
     }
     chapters.sort((left, right) => left.currentEpisode - right.currentEpisode);
-    return { drama, chapters };
+    const detailResult = { drama, chapters };
+    try {
+      host.cacheSet(detailKey, JSON.stringify(detailResult), detailCacheMs);
+    } catch (cacheError) {}
+    return detailResult;
   },
 
   resolveMedia(task) {
@@ -1298,14 +2032,5 @@ module.exports = {
     }
     const media = Object.assign({}, options[0], { variants: options });
     return host.prepareWebMedia(media, channel);
-  },
-
-  coverDecrypt() {
-    return {
-      type: "aes-cbc",
-      key: "66356439363564663735333336323730",
-      iv: "39376236303339346162633266626531",
-      padding: "pkcs7",
-    };
   },
 };
