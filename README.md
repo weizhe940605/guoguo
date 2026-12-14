@@ -28,7 +28,7 @@ guoapp 站源模块的合集仓库，一个仓库发布多个模块。
 
 已按站点迁移修正域名的模块：`komikindo`（komikindo.blog）、`idj-ffv1`（www.882nnn.com）、`yeshe`（huazhouren.net）。被墙、需 Cloudflare 人机验证、需登录（emby/plex/webdav）的模块保留。
 
-已并入商店新版实现的模块：`yeguo`（2.0.0，api 2，带 `coverDecrypt`）、`heitao`（1.0.1）、`taiquan`（1.0.0）。与商店重复的 `huadu`、`jable`、`missav` 已移除，改由 mnyyds 仓库发布。
+已并入商店新版实现的模块：`yeguo`（2.0.0，api 2，带 `coverDecrypt`）、`heitao`（1.0.1）、`taiquan`（1.0.0）。
 
 原 `guoapp-modules` 组织的单仓已全部退役，本站源合集是唯一来源；`duanju-one` 因 `duanju.one` 解析到 `0.0.0.0`（域名下线）不再收录。
 
