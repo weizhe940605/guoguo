@@ -1,0 +1,24 @@
+{
+  "adult": true,
+  "aliases": [
+    "黃色倉庫",
+    "黄色仓库",
+    "hsck123"
+  ],
+  "allowEmptyCatalog": true,
+  "api": 1,
+  "baseUrl": "https://hsck123.25img.com",
+  "capabilities": [
+    "search",
+    "suggestions"
+  ],
+  "description": "國產／日本／歐美影片聚合 · 約 25 萬部片庫",
+  "hosts": [
+    "hsck123.25img.com",
+    "t0.97img.com"
+  ],
+  "id": "hsck123",
+  "name": "黃色倉庫",
+  "runtime": "js",
+  "version": "1.0.156"
+}

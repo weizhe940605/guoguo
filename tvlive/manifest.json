@@ -1,0 +1,30 @@
+{
+  "adult": false,
+  "api": 1,
+  "baseUrl": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
+  "capabilities": [
+    "search",
+    "cover"
+  ],
+  "coverAspect": "landscape",
+  "description": "自訂 m3u 電視直播：在模組設定新增 m3u/m3u8 播放列表地址（可多個，逐條管理），自動解析頻道分組與台標，同名頻道多條線路可切換",
+  "hosts": [
+    "*"
+  ],
+  "id": "tvlive",
+  "live": true,
+  "livePublic": true,
+  "name": "自訂 m3u 電視直播",
+  "runtime": "js",
+  "settings": [
+    {
+      "default": [
+        "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u"
+      ],
+      "id": "playlistUrls",
+      "label": "m3u 播放列表地址",
+      "type": "list"
+    }
+  ],
+  "version": "1.0.354"
+}
