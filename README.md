@@ -25,6 +25,10 @@ guoapp 站源模块的合集仓库，一个仓库发布多个模块。
 - `mangacopy`：拷贝漫画官方 API 全部失效（`code210`），所有镜像均无数据。
 - `ruyi`：`cj.rycjapi.com` 停止解析、`ryplay*.com` 全部 NXDOMAIN。
 - `tvlive`：默认播放列表取自 `raw.githubusercontent.com`，清单未声明且国内不可达；自訂列表同样会被清单拦下。
+- `duanju57`：播放域名 `s.chigua.media` 无法解析，媒体请求返回 403。
+- `duanjujui`：唯一播放 CDN `lzv34.com` 的所有分集直链均返回 404。
+- `nunuyy`：全部播放线路返回 000 或 502，无可用媒体。
+- `wenku8`：站点首页公告正式关闭。
 
 已按站点迁移修正域名的模块：`komikindo`（komikindo.blog）、`idj-ffv1`（www.882nnn.com）、`yeshe`（huazhouren.net）。被墙、需 Cloudflare 人机验证、需登录（emby/plex/webdav）的模块保留。
 
