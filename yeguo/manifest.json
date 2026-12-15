@@ -1,12 +1,16 @@
 {
   "id": "yeguo",
   "name": "野果",
-  "version": "2.1.0",
-  "description": "分类短剧 · 在线搜索 · 跟随永久域名更新线路 · 裸域名兼容 · 自动优选最快线路（探针保守化防风控，线路复用上限 3.5 小时自动采纳最新线路；详情缓存 15 分钟重复打开秒开；中转新后缀自动识别并验签；过滤首页广告链）",
+  "version": "2.2.0",
+  "description": "分类短剧 · 在线搜索 · 跟随永久域名更新线路 · 裸域名兼容 · 单线路复用失败自动切换（取消自动优选最快线路/探活测速，冷启动不探活；详情缓存 15 分钟重复打开秒开；中转新后缀自动识别并验签；过滤首页广告链；自动清理缓存：升级首次+每5小时清旧键残留/过期分类列表详情/失效线路记录，保留新鲜线路凭据与学到的线路）",
   "runtime": "js",
   "api": 2,
   "adult": true,
   "hosts": [
+    "*.jledfrav.cc",
+    "jledfrav.cc",
+    "*.sazilvyz.cc",
+    "sazilvyz.cc",
     "ygdj35.com",
     "www.ygdj35.com",
     "*.wgrzieey.cc",
@@ -80,6 +84,8 @@
     "cover"
   ],
   "aliases": [
+    "jledfrav.cc",
+    "sazilvyz.cc",
     "ygdj35.com",
     "www.ygdj35.com",
     "wgrzieey.cc",
@@ -106,6 +112,8 @@
     "zdqswtdh.cc"
   ],
   "hostSuffixes": [
+    ".jledfrav.cc",
+    ".sazilvyz.cc",
     ".zdqswtdh.cc",
     ".gfuheazt.cc",
     ".wgrzieey.cc",

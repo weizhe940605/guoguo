@@ -1,7 +1,7 @@
 const baseUrl = "https://attract.zqpjyyqv.cc";
 const transitUrl = "https://ygdj35.com"; // 2026-12-14 官网最新地址更新为 ygdj35，置顶为首选中转页
-const backupSites = ["https://0fb40b.zdqswtdh.cc", "https://16e374.zdqswtdh.cc", "https://be6a09.zdqswtdh.cc", "https://a68b0e.zdqswtdh.cc", "https://e6f62c.gfuheazt.cc", "https://ac46fe.gfuheazt.cc", "https://7dedb4.gfuheazt.cc", "https://db8553.gfuheazt.cc", "https://3b38e7.gfuheazt.cc", "https://462fad.gfuheazt.cc", "https://fa8a89.gfuheazt.cc", "https://e68330.gfuheazt.cc", "https://bcb125.gfuheazt.cc", "https://cee18a.gfuheazt.cc", "https://63b8a6.gfuheazt.cc", "https://0fec10.gfuheazt.cc", "https://62cbce.tgmzhrezy.cc", "https://089644.tgmzhrezy.cc", "https://81c901.tgmzhrezy.cc", "https://cb0fcc.zqpjyyqv.cc", "https://62a110.zqpjyyqv.cc", "https://00af22.zqpjyyqv.cc", "https://1d449b.gfbyhxcr.cc", "https://caa9b8.gfbyhxcr.cc", "https://409ed6.gfbyhxcr.cc", "https://attract.qktdibqh.cc"];
-const aliases = ["yeguo", "zdqswtdh.cc", "ygdj7.com", "www.ygdj7.com", "ygdj15.com", "www.ygdj15.com", "ygdj35.com", "www.ygdj35.com", "ygdj34.com", "www.ygdj34.com", "attract.zqpjyyqv.cc", "db8553.gfuheazt.cc", "3b38e7.gfuheazt.cc", "462fad.gfuheazt.cc", "fa8a89.gfuheazt.cc", "e68330.gfuheazt.cc", "bcb125.gfuheazt.cc", "cee18a.gfuheazt.cc", "63b8a6.gfuheazt.cc", "0fec10.gfuheazt.cc", "attract.qktdibqh.cc", "7cd39b.qktdibqh.cc", "attract.qpvqrlnn.cc", "yeguodj.com", "www.yeguodj.com"];
+const backupSites = ["https://5be356.jledfrav.cc", "https://ce71bb.jledfrav.cc", "https://d168be.jledfrav.cc", "https://63cf6f.sazilvyz.cc", "https://df0a7e.sazilvyz.cc", "https://faa09b.sazilvyz.cc", "https://0fb40b.zdqswtdh.cc", "https://16e374.zdqswtdh.cc", "https://be6a09.zdqswtdh.cc", "https://a68b0e.zdqswtdh.cc", "https://e6f62c.gfuheazt.cc", "https://ac46fe.gfuheazt.cc", "https://7dedb4.gfuheazt.cc", "https://db8553.gfuheazt.cc", "https://3b38e7.gfuheazt.cc", "https://462fad.gfuheazt.cc", "https://fa8a89.gfuheazt.cc", "https://e68330.gfuheazt.cc", "https://bcb125.gfuheazt.cc", "https://cee18a.gfuheazt.cc", "https://63b8a6.gfuheazt.cc", "https://0fec10.gfuheazt.cc", "https://62cbce.tgmzhrezy.cc", "https://089644.tgmzhrezy.cc", "https://81c901.tgmzhrezy.cc", "https://cb0fcc.zqpjyyqv.cc", "https://62a110.zqpjyyqv.cc", "https://00af22.zqpjyyqv.cc", "https://1d449b.gfbyhxcr.cc", "https://caa9b8.gfbyhxcr.cc", "https://409ed6.gfbyhxcr.cc", "https://attract.qktdibqh.cc"];
+const aliases = ["yeguo", "jledfrav.cc", "sazilvyz.cc", "zdqswtdh.cc", "ygdj7.com", "www.ygdj7.com", "ygdj15.com", "www.ygdj15.com", "ygdj35.com", "www.ygdj35.com", "ygdj34.com", "www.ygdj34.com", "attract.zqpjyyqv.cc", "db8553.gfuheazt.cc", "3b38e7.gfuheazt.cc", "462fad.gfuheazt.cc", "fa8a89.gfuheazt.cc", "e68330.gfuheazt.cc", "bcb125.gfuheazt.cc", "cee18a.gfuheazt.cc", "63b8a6.gfuheazt.cc", "0fec10.gfuheazt.cc", "attract.qktdibqh.cc", "7cd39b.qktdibqh.cc", "attract.qpvqrlnn.cc", "yeguodj.com", "www.yeguodj.com"];
 // 站点 2026-12-09 前又换域：*.qktdibqh.cc / *.jsohgido.cc / *.qpvqrlnn.cc 全部 301 到 *.zqpjyyqv.cc，
 // 永久域中转页（ygdj15.com）新发线路落在 zqpjyyqv.cc / gfbyhxcr.cc / wgrzieey.cc。
 // 2026-12-10 新增中转页 ygdj34.com，新发线路多出 tgmzhrezy.cc 后缀。
@@ -11,13 +11,14 @@ const aliases = ["yeguo", "zdqswtdh.cc", "ygdj7.com", "www.ygdj7.com", "ygdj15.c
 // 同日修复广告链投毒：永久域首页「最新地址（国内能看）」链到 91porn 入口页，旧逻辑把「最新地址」
 // 后面的链接无过滤当最高优先级中转页，再从垃圾页里捞外链逐个探活，冷启动卡死。1.7.0 起所有
 // 中转候选一律过 looksTransit 过滤；中转页无 lineAry 类数组时，只从带野果/ygdj 标记的页面捞线路。
+// 2026-12-15 正式线路换到 jledfrav.cc、备用 sazilvyz.cc（各三条），写进内置表省冷启动发现。
 // 白名单必须带新后缀，否则重定向后的请求被宿主拦下，线路发现只能退到已失效的死域。
-const activeSuffixes = [".zdqswtdh.cc", ".gfuheazt.cc", ".tgmzhrezy.cc", ".zqpjyyqv.cc", ".gfbyhxcr.cc", ".rqhfyrhu.cc", ".wgrzieey.cc", ".qktdibqh.cc", ".jsohgido.cc", ".ukbitjmg.cc", ".wgssxzmb.cc", ".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".vgbyziuz.cc", ".ucqmdens.cc", ".inwjhpwd.cc", ".ocdjlxow.cc", ".shuifeng.cc", ".ovnsxqqi.cc", ".qpvqrlnn.cc"];
+const activeSuffixes = [".jledfrav.cc", ".sazilvyz.cc", ".zdqswtdh.cc", ".gfuheazt.cc", ".tgmzhrezy.cc", ".zqpjyyqv.cc", ".gfbyhxcr.cc", ".rqhfyrhu.cc", ".wgrzieey.cc", ".qktdibqh.cc", ".jsohgido.cc", ".ukbitjmg.cc", ".wgssxzmb.cc", ".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".vgbyziuz.cc", ".ucqmdens.cc", ".inwjhpwd.cc", ".ocdjlxow.cc", ".shuifeng.cc", ".ovnsxqqi.cc", ".qpvqrlnn.cc"];
 const userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Mobile/15E148 Safari/604.1";
 const filterFields = ["theme", "setting", "background", "time"];
 const accessTtlMs = 6 * 60 * 60 * 1000;
-// 线路复用上限：当前线还活着也最多用 3.5 小时（2026-12-14 由 6 小时缩短，非整点避开规律请求），到点就采纳永久域刚发下来的新地址。
-const probeStaleMs = 3.5 * 60 * 60 * 1000;
+// 1.8.1 取消自动优选最快线路（HEAD 测速排序/心跳探活/定时同步拜访永久域全删）：
+// 单线路复用（凭据 6 小时内直接用，不探活），请求失败才自动切换其他线路。
 // 详情缓存 15 分钟：详情接口服务器慢（6-8 秒），同剧重复打开秒开；过期自动重拉。
 const detailCacheMs = 15 * 60 * 1000;
 const channel = "野果";
@@ -767,14 +768,10 @@ const probeTransitKey = "line-transit-v107";
 const probeSyncKey = "line-sync-v108";
 const probeReportKey = "line-report-v108";
 const probeBadKey = "line-bad-v108";
-const probeSyncMs = 20 * 60 * 1000;
 const probeHomeTimeoutMs = 5000;
-const probeHomeBackoffMs = 5 * 60 * 1000;
-const probeBeatMs = 20 * 60 * 1000;
 const probeTimeoutMs = 8000;
-const probeLiveMs = 3500;
 const probeBudgetMs = 26000;
-const probeMaxSites = 18;
+const probeMaxSites = 10;
 const probeSkipHosts = ["localhost", "google.com", "gstatic.com", "googletagmanager.com", "googleapis.com", "jsdelivr.net", "unpkg.com", "telegram.org", "t.me", "twitter.com", "x.com", "facebook.com", "qq.com", "weixin.qq.com", "apple.com", "microsoft.com"];
 const probeLineKeyPattern = /\b(lineAry|backupLine|lineList|lineArr|siteList|domainList|domains)\b\s*=\s*\[([\s\S]{0,4000}?)\]/gi;
 const probeUrlPattern = /https?:\\?\/\\?\/[a-z0-9][a-z0-9.\-]{2,60}\.[a-z]{2,10}/gi;
@@ -901,6 +898,127 @@ function probeBadCheck(site) {
   return isFinite(at) && at > 0 && Date.now() - at < 10 * 60 * 1000;
 }
 
+// 自动清理缓存（1.8.0 起，参照 MissAV 2.5.2）：升级首次 + 每 5 小时首次调用清一次，
+// 分类/列表/搜索/排行/详情/封面入口懒触发，不发网络请求。
+// 清：旧版本单例键残留、过期/坏的分类与线路报告、失效线路记录（坏线表过期条目、
+//     线路池里 >18 天/无效/重复条目、中转表无效/重复条目）、过期心跳/同步戳、
+//     过期或坏掉的线路凭据。列表/详情按条目存无法枚举，读时清理（见 fetchCatalogPage/detail）。
+// 留：新鲜线路凭据（6 小时内）、线路池/中转表里学到的新后缀线路、新鲜分类/列表/详情缓存、
+//     10 分钟内的坏线记录（防重复探死线）。
+const autoCleanKey = "autoclean180";
+const autoCleanMs = 5 * 60 * 60 * 1000;
+let autoCleanDone = false;
+let autoCleanRunning = false;
+function cacheWipe(key) {
+  try { host.cacheSet(key, null, 0); } catch (error) {}
+}
+function autoCleanCache() {
+  if (autoCleanRunning) return;
+  autoCleanRunning = true;
+  try {
+    const now = Date.now();
+    let stamp = null;
+    try { stamp = JSON.parse(host.cacheGet(autoCleanKey) || "null"); } catch (error) {}
+    if (isRecord(stamp) && stamp.v === "1.8.1" && isFinite(stamp.t) && now - stamp.t < autoCleanMs) {
+      autoCleanDone = true;
+      return;
+    }
+    // 旧版本单例键残留（当前键 access-v106 / cats-v178 / line-*-v107/v108 不动）
+    const oldKeys = [];
+    for (let v = 100; v <= 105; v++) oldKeys.push("access-v" + v);
+    for (let v = 150; v <= 177; v++) oldKeys.push("cats-v" + v);
+    for (let v = 100; v <= 106; v++) oldKeys.push("line-pool-v" + v, "line-beat-v" + v, "line-transit-v" + v);
+    for (let v = 100; v <= 107; v++) oldKeys.push("line-sync-v" + v, "line-report-v" + v, "line-bad-v" + v);
+    for (const key of oldKeys) cacheWipe(key);
+    // 分类缓存：过期（18 分钟）/坏掉清掉，新鲜保留
+    try {
+      const rawCats = host.cacheGet("cats-v178");
+      if (rawCats !== null) {
+        const parsedCats = JSON.parse(rawCats);
+        if (!parsedCats || !Array.isArray(parsedCats.cats) || parsedCats.cats.length === 0 ||
+            !(now - Number(parsedCats.at || 0) < 18 * 60 * 1000)) cacheWipe("cats-v178");
+      }
+    } catch (error) { cacheWipe("cats-v178"); }
+    // 线路凭据：坏掉/无线路/超过 6 小时清掉（含心跳），新鲜保留不折腾冷启动
+    try {
+      const rawAccess = host.cacheGet("access-v106");
+      if (rawAccess !== null) {
+        const access = JSON.parse(rawAccess);
+        if (!isRecord(access) || typeof access.base !== "string" || access.base === "" ||
+            !isFinite(access.at) || !(access.at > 0) || now - access.at >= accessTtlMs) {
+          cacheWipe("access-v106");
+          cacheWipe(probeBeatKey);
+        }
+      }
+    } catch (error) { cacheWipe("access-v106"); cacheWipe(probeBeatKey); }
+    // 线路池：删 >18 天/无效/重复，学到的新后缀线路保留
+    try {
+      const pool = probePoolRead();
+      const seenPool = new Set();
+      const keptPool = [];
+      for (const row of pool) {
+        const site = probeNormalize(row.site);
+        if (site === "" || seenPool.has(site) || !isFinite(row.at) || now - row.at > 18 * 24 * 60 * 60 * 1000) continue;
+        seenPool.add(site);
+        keptPool.push({ site, at: row.at });
+      }
+      if (keptPool.length !== pool.length) {
+        if (keptPool.length > 0) host.cacheSet(probePoolKey, JSON.stringify(keptPool.slice(0, 16)), 18 * 24 * 60 * 60 * 1000);
+        else cacheWipe(probePoolKey);
+      }
+    } catch (error) {}
+    // 中转表：删无效/重复，学到的中转页保留
+    try {
+      const transits = probeTransitRead();
+      const seenTransit = new Set();
+      const keptTransits = [];
+      for (const value of transits) {
+        const site = probeNormalize(value);
+        if (site === "" || seenTransit.has(site)) continue;
+        seenTransit.add(site);
+        keptTransits.push(site);
+      }
+      if (keptTransits.length !== transits.length) {
+        if (keptTransits.length > 0) host.cacheSet(probeTransitKey, JSON.stringify(keptTransits.slice(0, 8)), 30 * 24 * 60 * 60 * 1000);
+        else cacheWipe(probeTransitKey);
+      }
+    } catch (error) {}
+    // 坏线表：只留 10 分钟内的（probeBadCheck 窗口），过期失效记录清掉
+    try {
+      const table = probeBadRead();
+      const keptBad = {};
+      let badChanged = false;
+      for (const hostName of Object.keys(table)) {
+        const at = Number(table[hostName]);
+        if (isFinite(at) && at > 0 && now - at < 10 * 60 * 1000) keptBad[hostName] = at;
+        else badChanged = true;
+      }
+      if (badChanged) {
+        if (Object.keys(keptBad).length > 0) host.cacheSet(probeBadKey, JSON.stringify(keptBad), 60 * 60 * 1000);
+        else cacheWipe(probeBadKey);
+      }
+    } catch (error) {}
+    // 线路报告：过期（1 小时）/坏掉清掉
+    try {
+      const rawReport = host.cacheGet(probeReportKey);
+      if (rawReport !== null) {
+        const report = JSON.parse(rawReport);
+        if (!isRecord(report) || !Array.isArray(report.transits) ||
+            !isFinite(report.at) || now - report.at >= 60 * 60 * 1000) cacheWipe(probeReportKey);
+      }
+    } catch (error) { cacheWipe(probeReportKey); }
+    // 1.8.1 起无心跳/同步探针，旧心跳/同步戳一律清掉
+    cacheWipe(probeBeatKey);
+    cacheWipe(probeSyncKey);
+    host.cacheSet(autoCleanKey, JSON.stringify({ v: "1.8.1", t: now }), 30 * 24 * 60 * 60 * 1000);
+    autoCleanDone = true;
+  } catch (error) {
+  } finally {
+    autoCleanRunning = false;
+  }
+}
+function maybeAutoClean() { if (!autoCleanDone) autoCleanCache(); }
+
 function probeFetchPage(url, timeoutMs) {
   const address = parseAddress(url);
   const referer = address ? address.scheme + "://" + address.host + "/" : url;
@@ -914,27 +1032,6 @@ function probeFetchPage(url, timeoutMs) {
     followRedirects: true,
   });
   return { body: response.body || "", url: response.url || url, status: response.status };
-}
-
-// 返回 HEAD 耗时（毫秒），0 表示没活；心跳判断沿用真值语义，排序时直接比大小。
-function probeLive(site) {
-  if (site === "") {
-    return 0;
-  }
-  const started = Date.now();
-  try {
-    const response = host.fetch({
-      method: "HEAD",
-      url: site + "/",
-      headers: { "User-Agent": userAgent },
-      timeoutMs: probeLiveMs,
-      direct: true,
-      followRedirects: true,
-    });
-    return response.status > 0 && response.status < 500 ? Math.max(1, Date.now() - started) : 0;
-  } catch (error) {
-    return 0;
-  }
 }
 
 function probeLines(text, strictOnly) {
@@ -1116,93 +1213,6 @@ function probePermanentReport() {
   return report;
 }
 
-function probeSyncReport() {
-  const saved = host.cacheGet(probeReportKey);
-  if (saved === null) {
-    return null;
-  }
-  try {
-    const report = JSON.parse(saved);
-    return isRecord(report) && Array.isArray(report.transits) ? report : null;
-  } catch (error) {
-    return null;
-  }
-}
-
-// force = 这次请求已经失败，必须重找线路（不看时间闸门）
-function probeSync(force) {
-  const now = Date.now();
-  const last = Number(host.cacheGet(probeSyncKey));
-  if (!force && isFinite(last) && last > 0 && now - last < probeSyncMs) {
-    return null;
-  }
-  host.cacheSet(probeSyncKey, String(now), 30 * 60 * 1000);
-
-  if (!force) {
-    // 保守探针：当前线路未到 6 小时复用上限且心跳新鲜（或 HEAD 还活着）时，
-    // 直接沿用，不拜访永久域名、不拉中转页，避免高频规律请求招风控。
-    // 线路真死了才落到下面的全量同步；接口失败走 force 通道，不受此影响。
-    const cachedAccess = host.cacheGet("access-v106");
-    if (cachedAccess !== null) {
-      try {
-        const access = JSON.parse(cachedAccess);
-        const root = access && typeof access.base === "string" ? probeBaseRoot(access.base) : "";
-        const reused = access && isFinite(access.at) && access.at > 0 && now - access.at < probeStaleMs;
-        if (root !== "" && reused) {
-          const beat = Number(host.cacheGet(probeBeatKey));
-          if (isFinite(beat) && beat > 0 && now - beat < probeBeatMs) {
-            return access;
-          }
-          if (probeLive(root)) {
-            host.cacheSet(probeBeatKey, String(now), 2 * probeBeatMs);
-            return access;
-          }
-        }
-      } catch (error) {}
-    }
-  }
-
-  let report = null;
-  try {
-    report = probePermanentReport();
-  } catch (error) {
-    report = null;
-  }
-  if (report === null || report.home === "") {
-    // 永久域名这次没打通（国内常被墙）：用上一轮记录顶上，并退避 5 分钟，别每个请求都卡一次
-    report = probeSyncReport();
-    host.cacheSet(probeSyncKey, String(now - probeSyncMs + probeHomeBackoffMs), 30 * 60 * 1000);
-  }
-  const freshLines = report !== null && Array.isArray(report.lines) ? report.lines.slice(0, 8) : [];
-  const freshTransits = report !== null && Array.isArray(report.transits) ? report.transits : [];
-
-  let access = null;
-  const cached = host.cacheGet("access-v106");
-  if (cached !== null) {
-    try {
-      access = JSON.parse(cached);
-    } catch (error) {
-      access = null;
-    }
-  }
-
-  if (access !== null && access !== undefined && typeof access.base === "string" && access.base !== "") {
-    const root = probeBaseRoot(access.base);
-    const beat = Number(host.cacheGet(probeBeatKey));
-    const beatFresh = isFinite(beat) && beat > 0 && now - beat < probeBeatMs;
-    const reused = isFinite(access.at) && access.at > 0 && now - access.at < probeStaleMs;
-    if (root !== "" && reused && ((beatFresh && force !== true) || probeLive(root))) {
-      // 当前线路还活着且未到复用上限：只刷新心跳，不切线路（6 小时内别折腾随机子域）
-      host.cacheSet(probeBeatKey, String(now), 2 * probeBeatMs);
-      return access;
-    }
-    host.cacheSet("access-v106", null, 0);
-  }
-
-  const seeds = freshLines.length > 0 ? freshLines : probeLinesFromTransits(freshTransits, 6);
-  return host.exclusive(() => probeWalk(seeds));
-}
-
 function probeVerify(access) {
   try {
     callWith(access, "/api/home/contentOptions", {});
@@ -1215,59 +1225,49 @@ function probeVerify(access) {
 function probeStore(access) {
   access.at = Date.now();
   host.cacheSet("access-v106", JSON.stringify(access), accessTtlMs);
-  host.cacheSet(probeBeatKey, String(access.at), 2 * probeBeatMs);
   probePoolWrite(probeNormalize(access.site));
 }
 
-function probeWalk(seedLines) {
+// 单线路切换：候选按固定顺序逐个试（学到的线路池 → 内置新后缀 → 永久域/中转发现的新线
+// → 其余内置备用），不测速不排序，验签通过第一条即落地；失败记坏线 10 分钟冷却排尾跳过。
+function probeWalk(seedLines, excludeSites) {
   const deadline = Date.now() + probeBudgetMs;
   const tried = [];
+  const excluded = (Array.isArray(excludeSites) ? excludeSites : [])
+    .map((site) => probeNormalize(site)).filter((site) => site !== "");
   let lastError = null;
-  const attempt = (site, liveMs) => {
+  const attempt = (site) => {
     const value = probeNormalize(site);
-    if (value === "" || tried.includes(value) || tried.length >= probeMaxSites || Date.now() > deadline) {
+    if (value === "" || tried.includes(value) || excluded.includes(value) ||
+        tried.length >= probeMaxSites || Date.now() > deadline) {
+      return null;
+    }
+    if (probeBadCheck(value)) {
       return null;
     }
     tried.push(value);
-    // liveMs >= 0：这一轮已经 HEAD 测过活，直接复用；未测速的兜底候选才补测一次。
-    const alive = liveMs >= 0 ? liveMs > 0 : probeLive(value);
-    if (!alive) {
-      return null;
-    }
     try {
       const access = discoverConfigurationAt(value, probeTimeoutMs);
       if (!probeVerify(access)) {
+        probeBadMark(value);
+        lastError = new Error("野果候选线路接口验证失败");
         return null;
       }
       probeStore(access);
       return access;
     } catch (error) {
+      probeBadMark(value);
       lastError = error;
       return null;
     }
   };
   const stages = [
-    () => {
-      // 同一批最新线路先各测一次 HEAD（原本就要测，不额外加请求），按耗时升序排，
-      // 最快的排前面；验签仍从最快那条开始，命中即落地，不改成全量重验。
-      const scored = [];
-      const seeds = Array.isArray(seedLines) ? seedLines.slice(0, 6) : [];
-      for (const site of seeds) {
-        const value = probeNormalize(site);
-        if (value === "" || scored.some((row) => row.site === value)) {
-          continue;
-        }
-        if (Date.now() > deadline) {
-          break;
-        }
-        scored.push({ site: value, ms: probeLive(value) });
-      }
-      scored.sort((a, b) => (a.ms > 0 ? a.ms : Infinity) - (b.ms > 0 ? b.ms : Infinity));
-      return scored;
-    },
-    () => probeDirectLines(),
+    () => (Array.isArray(seedLines) ? seedLines.slice(0, 6) : []),
     () => probePoolRead().map((row) => row.site),
-    // base/旧备用线不在这里抢先：后面兜底会先试中转页最新线路，再试旧备用线。
+    () => backupSites.slice(0, 6),
+    // 前面全失败才拜访永久域/中转页找新后缀线路（自动找线/新后缀学习保留）
+    () => probeDirectLines(),
+    () => backupSites.slice(6),
   ];
   for (const stage of stages) {
     let sites;
@@ -1277,22 +1277,19 @@ function probeWalk(seedLines) {
       continue;
     }
     for (const site of sites) {
-      const ranked = isRecord(site) && typeof site.site === "string";
-      const access = attempt(ranked ? site.site : site, ranked ? site.ms : -1);
+      const access = attempt(site);
       if (access !== null) {
         return access;
       }
-      if (Date.now() > deadline) {
+      if (Date.now() > deadline || tried.length >= probeMaxSites) {
         break;
       }
     }
+    if (Date.now() > deadline || tried.length >= probeMaxSites) {
+      break;
+    }
   }
-  // 主探针因条数/时间预算没轮到的中转新线，兜底再试一轮；已试过的排除，避免重复。
-  try {
-    return discoverConfiguration(tried);
-  } catch (fallbackError) {
-    throw joinedError("野果线路暂不可用，请稍后重试", lastError || fallbackError);
-  }
+  throw joinedError("野果线路暂不可用，请稍后重试", lastError);
 }
 
 function probeBaseRoot(base) {
@@ -1300,50 +1297,29 @@ function probeBaseRoot(base) {
   return address ? address.scheme + "://" + address.host : "";
 }
 
-function probeBeat(access) {
-  const beat = Number(host.cacheGet(probeBeatKey));
-  if (isFinite(beat) && beat > 0 && Date.now() - beat < probeBeatMs) {
-    return true;
+function cachedAccess() {
+  const cached = host.cacheGet("access-v106");
+  if (cached === null) {
+    return null;
   }
-  const root = access ? probeBaseRoot(access.base) : "";
-  if (root !== "" && probeLive(root)) {
-    host.cacheSet(probeBeatKey, String(Date.now()), 2 * probeBeatMs);
-    return true;
-  }
-  return false;
-}
-
-function probeRecover(access) {
   try {
-    return probeWalk();
-  } catch (error) {
-    if (access !== null && access !== undefined && access.base) {
+    const access = JSON.parse(cached);
+    if (isRecord(access) && typeof access.base === "string" && access.base !== "" &&
+        isFinite(access.at) && access.at > 0 && Date.now() - access.at < accessTtlMs) {
       return access;
     }
-    throw error;
-  }
+  } catch (error) {}
+  host.cacheSet("access-v106", null, 0);
+  return null;
 }
 
 function configuration() {
-  const cached = host.cacheGet("access-v106");
-  if (cached !== null) {
-    const access = JSON.parse(cached);
-    if (probeBeat(access)) {
-      return access;
-    }
-    return host.exclusive(() => probeRecover(access));
+  // 单线路复用：有新鲜凭据直接用，不探活、不拜访永久域；没有才找线。
+  const access = cachedAccess();
+  if (access !== null) {
+    return access;
   }
-  return host.exclusive(() => {
-    const current = host.cacheGet("access-v106");
-    if (current !== null) {
-      const access = JSON.parse(current);
-      if (probeBeat(access)) {
-        return access;
-      }
-      return probeRecover(access);
-    }
-    return probeWalk();
-  });
+  return host.exclusive(() => cachedAccess() || probeWalk());
 }
 
 function siteUrl() {
@@ -1440,40 +1416,28 @@ function decodeResponse(body, access) {
 }
 
 function call(route, parameters) {
-  // 保守探针：活线不拜访永久域名，20 分钟闸门；失败才强制全量跟线
-  try {
-    probeSync(false);
-  } catch (syncError) {
-    // 探针永远不许挡住正事
-  }
+  // 单线路复用；失败（非业务错误）才自动切换其他线路，最多换 2 次。
+  const failedSites = [];
   let lastError = null;
+  let access = configuration();
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      return callWith(configuration(), route, parameters);
+      return callWith(access, route, parameters);
     } catch (error) {
       if (error && error.business) {
         throw error;
       }
       lastError = error;
-      if (attempt === 0) {
-        // 首次失败：心跳作废 + 立刻重访永久域名，不看时间闸门
-        host.cacheSet(probeBeatKey, "0", 1);
-        try {
-          probeSync(true);
-        } catch (syncError) {
-          // 忽略，交给下一轮重试
-        }
-        continue;
+      const failedSite = probeNormalize(access.site) || probeBaseRoot(access.base);
+      if (failedSite !== "") {
+        failedSites.push(failedSite);
+        probeBadMark(failedSite);
       }
-      if (attempt === 1) {
-        // 仍失败：清掉线路缓存，现场跑一遍探针（永久地址 → 中转 → 发布页线路）
-        host.cacheSet("access-v106", null, 0);
-        try {
-          probeWalk();
-        } catch (probeError) {
-          throw lastError;
-        }
+      host.cacheSet("access-v106", null, 0);
+      if (attempt >= 2) {
+        break;
       }
+      access = host.exclusive(() => probeWalk(null, failedSites));
     }
   }
   throw lastError || new Error(decodeFailure);
@@ -1577,6 +1541,7 @@ function dramaFromRow(row, site) {
 }
 
 function fetchCatalogPage(page, category, query) {
+  maybeAutoClean();
   if (page < 1 || page > 1000000 || byteLength(query) > 1024 || (category !== "" && !validCategory(category))) {
     throw new Error("野果目录查询参数无效");
   }
@@ -1590,8 +1555,9 @@ function fetchCatalogPage(page, category, query) {
             Date.now() - Number(parsedList.at || 0) < 3 * 60 * 1000) {
           return { items: parsedList.items, hasMore: parsedList.hasMore === true, total: parsedList.total };
         }
+        cacheWipe(listCacheKey); // 过期/坏列表缓存读时清掉
       }
-    } catch (cacheError) {}
+    } catch (cacheError) { cacheWipe(listCacheKey); }
   }
   let route = "/api/theater/exploreList";
   const values = { page: String(page), limit: "20" };
@@ -1815,6 +1781,7 @@ function decryptCoverToDataUrl(url, rule) {
 
 
 function coverAddressExport(drama, id) {
+  maybeAutoClean();
   var cover = drama !== null && typeof drama === "object" ? (drama.cover || drama.coverUrl || "") : "";
   if (typeof cover !== "string" || cover === "") return cover;
   try {
@@ -1833,6 +1800,7 @@ module.exports = {
   coverAddress: coverAddressExport,
 
   categories() {
+    maybeAutoClean();
     try {
       const cachedCats = host.cacheGet("cats-v178");
       if (cachedCats !== null) {
@@ -1841,8 +1809,9 @@ module.exports = {
             Date.now() - Number(parsedCats.at || 0) < 18 * 60 * 1000) {
           return parsedCats.cats;
         }
+        cacheWipe("cats-v178"); // 过期/坏分类缓存读时清掉
       }
-    } catch (cacheError) {}
+    } catch (cacheError) { cacheWipe("cats-v178"); }
     const data = call("/api/home/contentOptions", {});
     const filters = data.video_filter;
     if (!isRecord(filters)) {
@@ -1885,6 +1854,7 @@ module.exports = {
   },
 
   rankingPage(boardId, page) {
+    maybeAutoClean();
     const board = typeof boardId === "string" && boardId !== "" ? boardId : "week";
     if (board !== "week" && board !== "month") {
       throw new Error("野果未知榜单：" + board);
@@ -1927,6 +1897,7 @@ module.exports = {
   },
 
   detail(sourceId) {
+    maybeAutoClean();
     if (!numericIdPattern.test(sourceId)) {
       throw new Error("野果剧集 ID 无效");
     }
@@ -1935,11 +1906,14 @@ module.exports = {
       const cachedDetail = host.cacheGet(detailKey);
       if (cachedDetail !== null) {
         const parsedDetail = JSON.parse(cachedDetail);
-        if (parsedDetail && parsedDetail.drama && Array.isArray(parsedDetail.chapters) && parsedDetail.chapters.length > 0) {
-          return parsedDetail;
+        const cachedResult = parsedDetail && isRecord(parsedDetail.result) ? parsedDetail.result : null;
+        if (cachedResult && cachedResult.drama && Array.isArray(cachedResult.chapters) && cachedResult.chapters.length > 0 &&
+            Date.now() - Number(parsedDetail.at || 0) < detailCacheMs) {
+          return cachedResult;
         }
+        cacheWipe(detailKey); // 过期/旧格式/坏详情缓存读时清掉
       }
-    } catch (cacheError) {}
+    } catch (cacheError) { cacheWipe(detailKey); }
     const row = call("/api/playlet/detail", { video_id: sourceId, id: sourceId, episode_id: "0", related_limit: "0" });
     const site = siteUrl();
     const drama = dramaFromRow(row, site);
@@ -1978,7 +1952,7 @@ module.exports = {
     chapters.sort((left, right) => left.currentEpisode - right.currentEpisode);
     const detailResult = { drama, chapters };
     try {
-      host.cacheSet(detailKey, JSON.stringify(detailResult), detailCacheMs);
+      host.cacheSet(detailKey, JSON.stringify({ at: Date.now(), result: detailResult }), detailCacheMs);
     } catch (cacheError) {}
     return detailResult;
   },
