@@ -1,0 +1,19 @@
+{
+  "id": "dreamshorts",
+  "name": "DS短劇",
+  "version": "1.0.0",
+  "description": "DS短劇（DreamShorts）：AI 短劇首頁片池、本地目錄搜尋、標籤篩選、系列分集與 HLS 播放；站點無遠端搜尋，鎖定集數需登入與金幣解鎖。",
+  "runtime": "js",
+  "api": 1,
+  "adult": false,
+  "hosts": [
+    "dreamshorts.ai",
+    "media.dreamshorts.ai",
+    "media-v2.dreamshorts.ai"
+  ],
+  "baseUrl": "https://dreamshorts.ai",
+  "browserFetch": false,
+  "capabilities": [
+    "search"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "haijiao",
+  "name": "海角精选",
+  "version": "1.0.0",
+  "description": "海角精选（pgxdy https）：列表自带封面，直接m3u8播放。专题/标签齐全。",
+  "runtime": "js",
+  "api": 1,
+  "adult": true,
+  "hosts": [
+    "www.pgxdy.com",
+    "pic2.havzy1.com",
+    "video2.hav36.com"
+  ],
+  "baseUrl": "https://www.pgxdy.com",
+  "browserFetch": false,
+  "capabilities": [
+    "search"
+  ]
+}
