@@ -1,9 +1,9 @@
 {
   "id": "one",
   "name": "One",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "category": "video",
-  "description": "One：点播/阅读/电台/写真/漫画，全自动找线（bootstrap 域名池自学习 api/图片/视频域名、失败换线、token 自动续），视频与音频直链播放",
+  "description": "One：点播/阅读/电台/写真/漫画，账号登录后播放完整视频，全自动找线（bootstrap 域名池自学习 api/图片/视频域名、失败换线、token 自动续），视频与音频直链播放",
   "runtime": "js",
   "api": 1,
   "adult": true,
@@ -95,6 +95,7 @@
     "cover",
     "metadata",
     "catalogState",
+    "account",
     "comic",
     "novel"
   ]

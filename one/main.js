@@ -1,4 +1,4 @@
-// One 2.1.0（点播/阅读/电台/写真/漫画；点播预览片段与完整视频时长分开标注）
+// One 2.2.0（点播/阅读/电台/写真/漫画；点播登录后播放完整视频）
 // One 2.0.0（2026-12-15 由 idjplugin 1.0.38 重构为小果影视模块）
 // 站点：One（YG.ONE），纯 JSON 接口，POST 表单 AES-128-CBC 加密 + md5 签名，
 // bootstrap 游客登录下发 domain 域名池（api/图片/视频/HLS 全套最新域名）。
@@ -12,12 +12,12 @@ var siteName = "One";
 var userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
 var seedApis = ["https://api.3459381.com","https://api.em1oifd0.com","https://api.61c76a0.com","https://api.43b8477.com","https://api.35a46dd.com","https://api.j7y675.com","https://api.2b37894.com","https://api.632d809.com","https://api.5ce3771.com"];
 var APP_VER = "2.6.4.1";
-var sessKey = "one:sess", poolKey = "one:pool", learnedKey = "one:learned";
-var listPrefix = "one:list201:", detailPrefix = "one:detail201:", suggestKey = "one:suggest";
-var audioKey = "one:audio", previewDurationPrefix = "one:pdur:";
+var sessKey = "one:sess", poolKey = "one:pool", learnedKey = "one:learned", accountKey = "one:account";
+var listPrefix = "one:list201:", detailPrefix = "one:detail202:", suggestKey = "one:suggest";
+var audioKey = "one:audio";
 var baseTtlMs = 6*60*60*1000, poolTtlMs = 12*60*60*1000, learnedTtlMs = 30*24*60*60*1000;
-var listTtlMs = 5*60*1000, detailTtlMs = 15*60*1000, previewDurationTtlMs = 30*24*60*60*1000;
-var sess = null;
+var listTtlMs = 5*60*1000, detailTtlMs = 15*60*1000;
+var sess = null, acct = null;
 
 function isRecord(v){return v!==null&&typeof v==="object"&&!Array.isArray(v);}
 function cacheRead(key){try{var raw=host.cacheGet(key);if(raw===null||raw===undefined)return null;var v=JSON.parse(raw);if(isRecord(v)&&typeof v.exp==="number"&&v.exp<Date.now())return null;return v;}catch(e){return null;}}
@@ -153,23 +153,65 @@ function session(force){
     if(c&&c.sess&&c.sess.token&&Date.now()-(c.sess.ts||0)<baseTtlMs){sess=c.sess;return sess;}}
   return bootstrap();
 }
+function loadAccount(){
+  if(acct)return acct;
+  try{var raw=host.loadState(accountKey);if(raw){var v=JSON.parse(raw);
+    if(isRecord(v)&&v.token&&v.mobile){acct=v;return acct;}}}catch(e){}
+  return null;}
+function saveAccount(value){acct=value||null;
+  try{host.saveState(accountKey,acct?JSON.stringify(acct):"");}catch(e){}}
+function accountToken(s){var a=loadAccount();return a?a.token:s.token;}
+function accountUserKey(s){var a=loadAccount();return a?md5Hex(String(a.mobile||"")):s.userKey;}
+function accountUid(s){var a=loadAccount();return a&&a.uid?a.uid:s.uid;}
+function loginError(message){var error=new Error(message);error.loginRequired=true;return error;}
 function apiCall(path,obj,ver){
   var s=session(false),r=null;
-  try{r=rawReq(s.api,path,obj,s.token,s.userKey,s.uid,20000,ver);}
+  var token=accountToken(s),userKey=accountUserKey(s),uid=accountUid(s);
+  try{r=rawReq(s.api,path,obj,token,userKey,uid,20000,ver);}
   catch(e){
     var cands=apiCandidates().filter(function(a){return a!==s.api;}).slice(0,4);
     for(var i=0;i<cands.length&&!r;i++){
-      try{var rr=rawReq(cands[i],path,obj,s.token,s.userKey,s.uid,10000,ver);
+      try{var rr=rawReq(cands[i],path,obj,token,userKey,uid,10000,ver);
         if(rr&&rr.code===200){s.api=cands[i];sess=s;cacheWrite(sessKey,{sess:s},baseTtlMs);r=rr;}
       }catch(e2){}
     }
-    if(!r){s=session(true);r=rawReq(s.api,path,obj,s.token,s.userKey,s.uid,20000,ver);}
+    if(!r){s=session(true);token=accountToken(s);userKey=accountUserKey(s);uid=accountUid(s);
+      r=rawReq(s.api,path,obj,token,userKey,uid,20000,ver);}
   }
   if(r&&(r.code===401||r.code===450||r.code===451||r.code===454)){
-    s=session(true);r=rawReq(s.api,path,obj,s.token,s.userKey,s.uid,20000,ver);}
+    if(loadAccount()){saveAccount(null);
+      throw loginError((r&&r.message)||(siteName+" 账号登录已失效，请重新登录"));}
+    s=session(true);token=accountToken(s);userKey=accountUserKey(s);uid=accountUid(s);
+    r=rawReq(s.api,path,obj,token,userKey,uid,20000,ver);
+    if(r&&(r.code===450||r.code===451||r.code===454)){
+      throw loginError((r&&r.message)||(siteName+" 完整视频需登录账号"));}}
   if(!r||r.code!==200)throw new Error(siteName+" 接口错误："+((r&&r.message)||path));
   return r.data;
 }
+function account(command,input){
+  var data=isRecord(input)?input:{};
+  if(command===""){var a=loadAccount();
+    return {loggedIn:!!(a&&a.token),name:a?(a.nickname||a.mobile||""):"",
+      guest:false,hint:"点播完整视频请登录已购买或解锁的 One 账号",
+      fields:[{key:"mobile",label:"手机号",type:"text",required:true},
+        {key:"password",label:"密码",type:"password",required:true},
+        {key:"area",label:"国家/地区代码",type:"text",required:false,hint:"默认 86"}]};}
+  if(command==="login"){
+    var mobile=String(data.mobile||"").trim(),password=String(data.password||"");
+    if(!mobile||!password)throw new Error("请输入 One 账号手机号和密码");
+    var s=session(false);
+    var r=rawReq(s.api,"/v2.5/user/login",
+      {area:String(data.area||"86").trim(),mobile:mobile,login_type:1,password:password,
+        channel_code:"",market_channel_code:"iOne"},s.token,s.userKey,s.uid,20000,APP_VER);
+    if(!r||r.code!==200||!r.data||!r.data.user||!r.data.user.token)
+      throw new Error((r&&r.message)||(siteName+" 登录失败"));
+    var u=r.data.user,token=String(u.token||r.data.token||"");
+    if(!token)throw new Error(siteName+" 登录未返回 token");
+    saveAccount({token:token,mobile:mobile,uid:String(s.uid||""),nickname:String(u.nickname||u.mobile||mobile)});
+    return {loggedIn:true,name:String(u.nickname||u.mobile||mobile)};}
+  if(command==="logout"){saveAccount(null);return {loggedIn:false};}
+  if(command==="register")throw new Error("请在 One App 注册账号后使用密码登录");
+  throw new Error("不支持的应用操作");}
 function domainHosts(keys){var d=(sess&&sess.domain)||{};var out=[];
   if(!Object.keys(d).length){var p=cacheRead(poolKey);if(p&&p.domain)d=p.domain;}
   keys.forEach(function(k){var arr=d[k]||[];(Array.isArray(arr)?arr:[arr]).forEach(function(h){
@@ -208,12 +250,11 @@ var LEGACY={"home":"m6","day":"m2","m4":"m42","m3":"m6","m1":"m2","d3":"m6","d1"
 function categories(){return CATS.slice();}
 function validCategory(id){id=LEGACY[id]||id;return CATS.some(function(c){return c.id===id;});}
 function kindOf(a){var mid=Number(a&&a.model_id);if(mid===4)return "comic";if(mid===2)return "novel";return "video";}
-function isPreviewOnly(a){var mid=Number(a&&a.model_id);return mid===6&&!a.video_download&&!a.video_file&&!!a.preview_video;}
 function toDrama(a){if(!a||!a.id)return null;var id=String(a.id);var cover=coverOf(a);
   var label=Number(a.model_id)===4?(Number(a.series_category)===2?"漫画":"写真"):(MODEL[a.model_id]||"");
-  var kind=kindOf(a),preview=isPreviewOnly(a);
+  var kind=kindOf(a);
   var remark=[a.published_at?String(a.published_at).slice(0,10):"",
-    kind==="video"?(preview?"预览":(a.length||a.video_length||"")):""].filter(Boolean).join(" · ");
+    kind==="video"?(a.length||a.video_length||""):""].filter(Boolean).join(" · ");
   return {id:host.dramaId(id),source:host.source,sourceId:id,title:cleanText(a.title)||id,name:cleanText(a.title)||id,
     cover:cover,coverUrl:cover,badge:label,remark:remark,categoryName:label,channelName:siteName,
     episodeCount:1,totalEpisode:1,kind:kind,comic:kind==="comic",novel:kind==="novel",
@@ -306,54 +347,6 @@ function mergeAudio(a,id){
   if(!a||Number(a.model_id)!==5||a.video)return a;
   try{var v=audioIndex()[String(id)];if(v)a.video=v;}catch(e){}
   return a;}
-function headerValue(headers,name){if(!headers)return "";var want=String(name||"").toLowerCase();
-  for(var k in headers)if(Object.prototype.hasOwnProperty.call(headers,k)&&String(k).toLowerCase()===want){
-    var v=headers[k];if(Array.isArray(v))v=v[0];return String(v===null||v===undefined?"":v);}
-  return "";}
-function fetchBytes(url,start,end){
-  try{var r=host.fetch({method:"GET",url:url,headers:{"User-Agent":userAgent,Range:"bytes="+start+"-"+end},
-      binary:true,timeoutMs:10000,limit:1048576,followRedirects:true,acceptStatus:[200,206,416]});
-    if(!r||(r.status!==200&&r.status!==206)||!r.body||typeof r.body==="string")return null;
-    var b=r.body,buf=null;
-    if(typeof ArrayBuffer!=="undefined"&&b instanceof ArrayBuffer)buf=new Uint8Array(b);
-    else if(typeof ArrayBuffer!=="undefined"&&ArrayBuffer.isView&&ArrayBuffer.isView(b))buf=new Uint8Array(b.buffer,b.byteOffset,b.byteLength);
-    else if(Array.isArray(b))buf=new Uint8Array(b);
-    else if(typeof b==="object"&&typeof b.length==="number")buf=new Uint8Array(b);
-    if(!buf||buf.length<40)return null;
-    return {bytes:buf,headers:r.headers||{}};
-  }catch(e){return null;}}
-function be32(b,o){return ((b[o]<<24)>>>0)+(b[o+1]<<16)+(b[o+2]<<8)+b[o+3];}
-function mp4Duration(b){
-  for(var i=4;i+36<b.length;i++){
-    if(b[i]!==109||b[i+1]!==118||b[i+2]!==104||b[i+3]!==100)continue;
-    var size=be32(b,i-4);if(size<80||size>256)continue;
-    var ver=b[i+4],ts,dur;
-    if(ver===0){ts=be32(b,i+16);dur=be32(b,i+20);}
-    else if(ver===1){ts=be32(b,i+24);dur=be32(b,i+28)*4294967296+be32(b,i+32);}
-    else continue;
-    if(ts>0&&dur>0)return dur/ts;}
-  return 0;}
-function formatDuration(sec){
-  var total=Math.round(sec),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60,out="";
-  if(h)out+=h+"小时";
-  if(m||h)out+=m+"分";
-  out+=s<10?"0"+s+"秒":s+"秒";
-  return total>0?out:"";}
-function previewDuration(id,a){
-  var key=previewDurationPrefix+id,c=cacheRead(key);if(c&&typeof c.text==="string")return c.text;
-  var path=String(a&&a.preview_video||"");if(!path)return "";
-  var hosts=domainHosts(["flutter_video_download","video","flutter_video_play"]).slice(0,3);
-  for(var i=0;i<hosts.length;i++){
-    var url=hosts[i]+(path.charAt(0)==="/"?path:"/"+path),sec=0;
-    var r=fetchBytes(url,0,399999);
-    if(r)sec=mp4Duration(r.bytes);
-    if(!sec&&r){
-      var m=/\/(\d+)\s*$/.exec(headerValue(r.headers,"content-range"));
-      if(m&&Number(m[1])>409600){
-        var tail=fetchBytes(url,Math.max(0,Number(m[1])-262144),Number(m[1])-1);
-        if(tail)sec=mp4Duration(tail.bytes);}}
-    if(sec>0){var text=formatDuration(sec);if(text){cacheWrite(key,{text:text},previewDurationTtlMs);return text;}}}
-  return "";}
 function streamsOf(a){var out=[],seen={};
   function add(label,path,keys){path=String(path||"");if(!path)return;
     if(/^https?:\/\//.test(path)){if(!seen[path]){seen[path]=1;out.push({name:label,url:path});}return;}
@@ -362,10 +355,10 @@ function streamsOf(a){var out=[],seen={};
     hosts.forEach(function(h,i){var u=h+(path.charAt(0)==="/"?path:"/"+path);
       if(!seen[u]){seen[u]=1;out.push({name:hosts.length>1?label+" 线路"+(i+1):label,url:u});}});}
   add("MP4",a.video_download,["flutter_video_download","video","flutter_video_play"]);
-  if(a.video_file&&a.video_file!==a.preview_video)add("MP4",a.video_file,["video","flutter_video_play"]);
+  add("MP4",a.video_file,["video","flutter_video_play"]);
+  add("HLS",a.video_hls,["flutter_video_play","video","flutter_video_download"]);
   if(Number(a.model_id)===5&&a.video)add("音频",a.video,["audio","audio_download","flutter_audio_download"]);
   add("音频",a.audio_file,["audio","audio_download","flutter_audio_download"]);
-  if(!out.length)add("预览",a.preview_video,["flutter_video_download","video","flutter_video_play"]);
   return out;}
 function imageURL(path){var p=String(path||"").trim();if(!p)return "";
   if(/^https?:\/\//.test(p))return mediaUrl(p);
@@ -409,7 +402,7 @@ function comicPages(task){
   if(!pages.length)throw new Error(siteName+" 该内容没有可阅读的图片");
   return {pages:pages};}
 function detailFull(id){
-  var key=detailPrefix+id;var cached=cacheRead(key);
+  var key=detailPrefix+(loadAccount()?"u:":"g:")+id;var cached=cacheRead(key);
   if(cached&&cached.data)return cached.data;
   var data=apiCall("/v2.5/article/detail",{id:id},"2.1.1");
   if(data)cacheWrite(key,{data:data},detailTtlMs);
@@ -422,20 +415,19 @@ function detail(sourceId){
   if(!raw)throw new Error(siteName+" 详情为空");
   var a=mergeAudio(raw,id);
   var drama=toDrama(a);
-  var streams=streamsOf(a),kind=kindOf(a),preview=isPreviewOnly(a);
+  var streams=streamsOf(a),kind=kindOf(a);
   var introParts=[];
   var author=cleanText(a.author||a.actor||"");
   if(author)introParts.push("作者："+author);
   if(a.published_at)introParts.push("发布："+String(a.published_at).slice(0,10));
-  if(Number(a.model_id)===6&&preview){
-    var pd=previewDuration(id,a);
-    introParts.push(pd?"时长："+pd+"（预览片段）":"预览片段");}
+  if(Number(a.model_id)===6&&!streams.length&&a.preview_video)
+    introParts.push(loadAccount()?"完整视频未解锁，请在 One App 购买或解锁后再试":"完整视频需登录 One 账号，请使用已购买或解锁的账号");
   else if(kind==="video"&&Number(a.model_id)!==5&&(a.length||a.video_length))
     introParts.push("时长："+(a.length||a.video_length));
   var desc=cleanText(a.description||"");
   if(desc&&desc!==drama.title)introParts.push(desc.slice(0,800));
   drama.intro=introParts.join("\n");drama.desc=drama.intro;
-  var title=kind==="comic"||kind==="novel"?drama.title:(streams.length?(streams[0].name.indexOf("音频")===0?"音频":"播放"):"内容");
+  var title=kind==="comic"||kind==="novel"?drama.title:(streams.length?(streams[0].name.indexOf("音频")===0?"音频":"播放"):(Number(a.model_id)===6?"完整视频需解锁":"内容"));
   var chapters=[{id:host.chapterId(id,"1"),source:host.source,title:title,name:title,
     currentEpisode:1,videoUrl:"one-play://"+id,url:"one-play://"+id}];
   return {drama:drama,chapters:chapters};}
@@ -452,9 +444,13 @@ function resolveMedia(task){
   var raw=detailFull(id);
   if(!raw)throw new Error(siteName+" 详情为空");
   var a=mergeAudio(raw,id),streams=streamsOf(a),kind=kindOf(a);
-  if(!streams.length)throw new Error(kind==="novel"?siteName+" 该内容为阅读正文，请在阅读器打开":
-    kind==="comic"?siteName+" 该内容为写真/漫画图集，请在阅读器打开":
-    siteName+" 该内容暂无可播放的视频或音频");
+  if(!streams.length){
+    if(Number(a.model_id)===6&&a.preview_video){
+      if(!loadAccount())throw loginError("One 完整视频需登录账号，请先登录已购买或解锁的账号");
+      throw new Error("One 当前账号未购买或解锁该完整视频");}
+    throw new Error(kind==="novel"?siteName+" 该内容为阅读正文，请在阅读器打开":
+      kind==="comic"?siteName+" 该内容为写真/漫画图集，请在阅读器打开":
+      siteName+" 该内容暂无可播放的视频或音频");}
   var url=streams[0].url;
   var referer=normHost(hostOf(url))+"/";
   var media={kind:/\.m3u8(\?|$)/i.test(url)?"hls":"mp4",url:url,referer:referer,
@@ -486,7 +482,7 @@ function lines(){var c=cacheRead(sessKey);
     fastest:c&&c.sess?[{url:c.sess.api,ms:0}]:[]};}
 
 module.exports={categories:categories,validCategory:validCategory,catalogPage:catalogPage,
-  search:search,detail:detail,resolveMedia:resolveMedia,novelText:novelText,comicPages:comicPages,
+  search:search,detail:detail,resolveMedia:resolveMedia,novelText:novelText,comicPages:comicPages,account:account,
   suggestions:suggestions,
   validRecommendation:validRecommendation,recommendations:recommendations,
   coverAddress:coverAddress,needsExtraMetadata:needsExtraMetadata,extraMetadata:extraMetadata,
