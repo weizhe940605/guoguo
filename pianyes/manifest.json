@@ -5,7 +5,7 @@
   "description": "pianyes.com：首页精选、今日更新、榜单、电影/电视剧/动漫/综艺/短剧分类及子类、最新/热门排序、详情选集、相关推荐与 HLS 播放；站内搜索有验证码，需完成站点验证后使用。",
   "runtime": "js",
   "api": 1,
-  "adult": false,
+  "adult": true,
   "hosts": [
     "www.pianyes.com",
     "*.bfvvs.com",

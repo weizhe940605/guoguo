@@ -5,7 +5,7 @@
   "description": "134X 热门与精选长视频分类、搜索、详情与 MP4 播放",
   "runtime": "js",
   "api": 1,
-  "adult": false,
+  "adult": true,
   "hosts": [
     "134x.com",
     "*.twimg.com"
