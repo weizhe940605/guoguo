@@ -308,6 +308,9 @@ function decodeHtml(text) {
       var c = parseInt(h, 16);
       return c > 0 && c <= 0x10ffff ? String.fromCharCode(c) : w;
     })
+    .replace(/&ensp;/gi, "\u2002")
+    .replace(/&emsp;/gi, "\u2003")
+    .replace(/&thinsp;/gi, "\u2009")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")
