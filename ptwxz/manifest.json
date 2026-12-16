@@ -1,7 +1,7 @@
 {
   "id": "ptwxz",
   "name": "飄天文學",
-  "version": "1.0.421",
+  "version": "1.0.422",
   "description": "飄天文學（piaotia.com / ptwxz.com）小說模組：十大分類、全本專區、篩選排序、八大排行榜、搜尋與聯想、推薦書流、作者跳轉、書架登入同步與正文閱讀",
   "runtime": "js",
   "api": 1,

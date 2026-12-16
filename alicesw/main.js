@@ -113,6 +113,9 @@ function pageOf(page) {
 
 function decodeHtml(text) {
   return str(text)
+    .replace(/&ensp;/gi, "\u2002")
+    .replace(/&emsp;/gi, "\u2003")
+    .replace(/&thinsp;/gi, "\u2009")
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")

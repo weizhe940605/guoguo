@@ -1,7 +1,7 @@
 {
   "id": "alicesw",
   "name": "爱丽丝书屋",
-  "version": "1.0.480",
+  "version": "1.0.481",
   "description": "爱丽丝书屋（alicesw.com）：全本/连载小说阅读、分类筛选、排行榜、搜索与书架同步",
   "runtime": "js",
   "api": 1,
