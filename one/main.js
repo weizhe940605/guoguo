@@ -1,11 +1,11 @@
-// One 2.0.1（封面修复：只用明文图床 flutter_img/resource，image/image_low/flutter_enc_img 池是加密图，哈希上去封面空白）
+// One 2.1.0（点播/阅读/电台/写真/漫画；点播预览片段与完整视频时长分开标注）
 // One 2.0.0（2026-12-15 由 idjplugin 1.0.38 重构为小果影视模块）
 // 站点：One（YG.ONE），纯 JSON 接口，POST 表单 AES-128-CBC 加密 + md5 签名，
 // bootstrap 游客登录下发 domain 域名池（api/图片/视频/HLS 全套最新域名）。
 // 全自动找线：缓存会话 -> 学到的 api 池 -> 种子 api，bootstrap 验签成功才采用，
 // 每次 bootstrap 从 domain 学新 api/图片/视频域名持久缓存；接口失败换线重试，
 // token 失效自动重新 bootstrap。播放 MP4 直链（HLS 清单为加密二进制不可用）。
-// 分类保留原 id：m3影视/m6点播/m1图文/m2阅读/m5电台/m41写真/m42漫画。
+// 分类：m6点播/m2阅读/m5电台/m41写真/m42漫画（m1图文、m3影视无播放资源，隐藏）。
 "use strict";
 
 var siteName = "One";
@@ -14,14 +14,19 @@ var seedApis = ["https://api.3459381.com","https://api.em1oifd0.com","https://ap
 var APP_VER = "2.6.4.1";
 var sessKey = "one:sess", poolKey = "one:pool", learnedKey = "one:learned";
 var listPrefix = "one:list201:", detailPrefix = "one:detail201:", suggestKey = "one:suggest";
+var audioKey = "one:audio", previewDurationPrefix = "one:pdur:";
 var baseTtlMs = 6*60*60*1000, poolTtlMs = 12*60*60*1000, learnedTtlMs = 30*24*60*60*1000;
-var listTtlMs = 5*60*1000, detailTtlMs = 15*60*1000;
+var listTtlMs = 5*60*1000, detailTtlMs = 15*60*1000, previewDurationTtlMs = 30*24*60*60*1000;
 var sess = null;
 
 function isRecord(v){return v!==null&&typeof v==="object"&&!Array.isArray(v);}
 function cacheRead(key){try{var raw=host.cacheGet(key);if(raw===null||raw===undefined)return null;var v=JSON.parse(raw);if(isRecord(v)&&typeof v.exp==="number"&&v.exp<Date.now())return null;return v;}catch(e){return null;}}
 function cacheWrite(key,value,ttl){try{var v=isRecord(value)?value:{value:value};v.exp=Date.now()+ttl;host.cacheSet(key,JSON.stringify(v),ttl);}catch(e){}}
-function cleanText(s){return String(s||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();}
+function htmlChar(n){if(n<0x10000)return String.fromCharCode(n);n-=0x10000;return String.fromCharCode(0xd800+(n>>10),0xdc00+(n&0x3ff));}
+function decodeHtml(s){return String(s||"").replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&quot;/gi,"\"").replace(/&#39;|&apos;/gi,"'").replace(/&#x([0-9a-f]+);/gi,function(_,h){return htmlChar(parseInt(h,16));}).replace(/&#([0-9]+);/g,function(_,d){return htmlChar(parseInt(d,10));});}
+function cleanText(s){return decodeHtml(String(s||"").replace(/<[^>]*>/g," ")).replace(/\s+/g," ").trim();}
+function htmlParagraphs(html){var text=decodeHtml(String(html||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|h[1-6]|li|blockquote)>/gi,"\n").replace(/<[^>]*>/g,""));return text.split(/\r?\n+/).map(function(s){return s.replace(/\u00a0/g," ").trim();}).filter(Boolean);}
+function fullStoragePath(path){return String(path||"").replace(/_thumbnail(\.[a-z0-9]+)(\?|$)/i,"$1$2");}
 function normHost(h){h=String(h||"").trim().replace(/\/$/,"");if(!h)return "";if(!/^https?:\/\//.test(h))h="https://"+h;return h;}
 function hostOf(url){var m=/^https?:\/\/([a-z0-9.\-]+)/i.exec(String(url||""));return m?m[1].toLowerCase():"";}
 
@@ -192,22 +197,27 @@ function coverOf(a){var cands=picList(a.multi_pic_thumbnail).slice();
     if(Array.isArray(p))p.forEach(function(x){if(x)cands.push(x);});
     else if(p)cands.push(p);});
   if(!cands.length)return "";
-  for(var i=0;i<cands.length;i++)if(!isGif(cands[i]))return mediaUrl(cands[i]);
-  return mediaUrl(cands[0]);}
+  for(var i=0;i<cands.length;i++)if(!isGif(cands[i]))return mediaUrl(fullStoragePath(cands[i]));
+  return mediaUrl(fullStoragePath(cands[0]));}
 
 // ---- 分类 / 列表 / 搜索 ----
 var MODEL={1:"图文",2:"阅读",3:"影视",5:"电台",4:"写真",6:"点播"};
-var CATS=[{id:"m3",name:"影视"},{id:"m6",name:"点播"},{id:"m1",name:"图文"},
-  {id:"m2",name:"阅读"},{id:"m5",name:"电台"},{id:"m41",name:"写真"},{id:"m42",name:"漫画"}];
-var LEGACY={"home":"m3","day":"m1","m4":"m42","d3":"m3","d1":"m3","d2":"m3","d6":"m3"};
+var CATS=[{id:"m6",name:"点播"},{id:"m2",name:"阅读"},{id:"m5",name:"电台"},
+  {id:"m41",name:"写真"},{id:"m42",name:"漫画"}];
+var LEGACY={"home":"m6","day":"m2","m4":"m42","m3":"m6","m1":"m2","d3":"m6","d1":"m6","d2":"m6","d6":"m6"};
 function categories(){return CATS.slice();}
 function validCategory(id){id=LEGACY[id]||id;return CATS.some(function(c){return c.id===id;});}
+function kindOf(a){var mid=Number(a&&a.model_id);if(mid===4)return "comic";if(mid===2)return "novel";return "video";}
+function isPreviewOnly(a){var mid=Number(a&&a.model_id);return mid===6&&!a.video_download&&!a.video_file&&!!a.preview_video;}
 function toDrama(a){if(!a||!a.id)return null;var id=String(a.id);var cover=coverOf(a);
   var label=Number(a.model_id)===4?(Number(a.series_category)===2?"漫画":"写真"):(MODEL[a.model_id]||"");
-  var remark=[a.published_at?String(a.published_at).slice(0,10):"",a.length||a.video_length||""].filter(Boolean).join(" · ");
+  var kind=kindOf(a),preview=isPreviewOnly(a);
+  var remark=[a.published_at?String(a.published_at).slice(0,10):"",
+    kind==="video"?(preview?"预览":(a.length||a.video_length||"")):""].filter(Boolean).join(" · ");
   return {id:host.dramaId(id),source:host.source,sourceId:id,title:cleanText(a.title)||id,name:cleanText(a.title)||id,
     cover:cover,coverUrl:cover,badge:label,remark:remark,categoryName:label,channelName:siteName,
-    episodeCount:1,totalEpisode:1,desc:cleanText(a.description||"").slice(0,200),intro:"",
+    episodeCount:1,totalEpisode:1,kind:kind,comic:kind==="comic",novel:kind==="novel",
+    desc:cleanText(a.description||"").slice(0,200),intro:"",
     tags:(Array.isArray(a.tags)?a.tags.map(function(t){return cleanText(t&&(t.name||t.title||t));}).filter(Boolean):[]).slice(0,12)};}
 function itemsOf(arr){var seen={},out=[];(arr||[]).forEach(function(a){var d=toDrama(a);
   if(d&&!seen[d.sourceId]){seen[d.sourceId]=1;out.push(d);}});return out;}
@@ -242,8 +252,8 @@ function listDiscovery(mid,p,sc){
   return {items:itemsOf(out),page:p,hasMore:out.length>=PAGE};}
 function catalogPage(page,categoryId){
   page=Math.max(1,parseInt(page,10)||1);
-  var cid=LEGACY[String(categoryId||"m3")]||String(categoryId||"m3");
-  if(!validCategory(cid))cid="m3";
+  var cid=LEGACY[String(categoryId||"m6")]||String(categoryId||"m6");
+  if(!validCategory(cid))cid="m6";
   var key=listPrefix+cid+":"+page;var cached=cacheRead(key);
   if(cached&&Array.isArray(cached.items))return {items:cached.items,page:page,hasMore:!!cached.hasMore};
   session(false);
@@ -261,7 +271,7 @@ function search(page,keyword){
   if(cached&&Array.isArray(cached.items))return {items:cached.items,page:page,hasMore:!!cached.hasMore};
   session(false);
   var all=[];
-  [3,6,1,2,5,4].forEach(function(mid){
+  [6,2,5,4].forEach(function(mid){
     try{var d=apiCall("/v2.5/article/search",{keyword:kw,model_id:mid,series_category:0,page:page,size:10});
       if(Array.isArray(d))all=all.concat(d);}catch(e){}});
   var its=itemsOf(all);
@@ -286,6 +296,64 @@ function recommendations(genre,cursor,seen){
   return {items:items,hasMore:false};}
 
 // ---- 详情 / 播放 ----
+function audioIndex(){
+  var c=cacheRead(audioKey);if(c&&isRecord(c.map))return c.map;
+  var d=apiCall("/v2.5/audio/list",{}),arr=Array.isArray(d)?d:[],map={};
+  arr.forEach(function(a){if(a&&a.id&&a.video)map[String(a.id)]=String(a.video);});
+  if(Object.keys(map).length)cacheWrite(audioKey,{map:map},poolTtlMs);
+  return map;}
+function mergeAudio(a,id){
+  if(!a||Number(a.model_id)!==5||a.video)return a;
+  try{var v=audioIndex()[String(id)];if(v)a.video=v;}catch(e){}
+  return a;}
+function headerValue(headers,name){if(!headers)return "";var want=String(name||"").toLowerCase();
+  for(var k in headers)if(Object.prototype.hasOwnProperty.call(headers,k)&&String(k).toLowerCase()===want){
+    var v=headers[k];if(Array.isArray(v))v=v[0];return String(v===null||v===undefined?"":v);}
+  return "";}
+function fetchBytes(url,start,end){
+  try{var r=host.fetch({method:"GET",url:url,headers:{"User-Agent":userAgent,Range:"bytes="+start+"-"+end},
+      binary:true,timeoutMs:10000,limit:1048576,followRedirects:true,acceptStatus:[200,206,416]});
+    if(!r||(r.status!==200&&r.status!==206)||!r.body||typeof r.body==="string")return null;
+    var b=r.body,buf=null;
+    if(typeof ArrayBuffer!=="undefined"&&b instanceof ArrayBuffer)buf=new Uint8Array(b);
+    else if(typeof ArrayBuffer!=="undefined"&&ArrayBuffer.isView&&ArrayBuffer.isView(b))buf=new Uint8Array(b.buffer,b.byteOffset,b.byteLength);
+    else if(Array.isArray(b))buf=new Uint8Array(b);
+    else if(typeof b==="object"&&typeof b.length==="number")buf=new Uint8Array(b);
+    if(!buf||buf.length<40)return null;
+    return {bytes:buf,headers:r.headers||{}};
+  }catch(e){return null;}}
+function be32(b,o){return ((b[o]<<24)>>>0)+(b[o+1]<<16)+(b[o+2]<<8)+b[o+3];}
+function mp4Duration(b){
+  for(var i=4;i+36<b.length;i++){
+    if(b[i]!==109||b[i+1]!==118||b[i+2]!==104||b[i+3]!==100)continue;
+    var size=be32(b,i-4);if(size<80||size>256)continue;
+    var ver=b[i+4],ts,dur;
+    if(ver===0){ts=be32(b,i+16);dur=be32(b,i+20);}
+    else if(ver===1){ts=be32(b,i+24);dur=be32(b,i+28)*4294967296+be32(b,i+32);}
+    else continue;
+    if(ts>0&&dur>0)return dur/ts;}
+  return 0;}
+function formatDuration(sec){
+  var total=Math.round(sec),h=Math.floor(total/3600),m=Math.floor((total%3600)/60),s=total%60,out="";
+  if(h)out+=h+"小时";
+  if(m||h)out+=m+"分";
+  out+=s<10?"0"+s+"秒":s+"秒";
+  return total>0?out:"";}
+function previewDuration(id,a){
+  var key=previewDurationPrefix+id,c=cacheRead(key);if(c&&typeof c.text==="string")return c.text;
+  var path=String(a&&a.preview_video||"");if(!path)return "";
+  var hosts=domainHosts(["flutter_video_download","video","flutter_video_play"]).slice(0,3);
+  for(var i=0;i<hosts.length;i++){
+    var url=hosts[i]+(path.charAt(0)==="/"?path:"/"+path),sec=0;
+    var r=fetchBytes(url,0,399999);
+    if(r)sec=mp4Duration(r.bytes);
+    if(!sec&&r){
+      var m=/\/(\d+)\s*$/.exec(headerValue(r.headers,"content-range"));
+      if(m&&Number(m[1])>409600){
+        var tail=fetchBytes(url,Math.max(0,Number(m[1])-262144),Number(m[1])-1);
+        if(tail)sec=mp4Duration(tail.bytes);}}
+    if(sec>0){var text=formatDuration(sec);if(text){cacheWrite(key,{text:text},previewDurationTtlMs);return text;}}}
+  return "";}
 function streamsOf(a){var out=[],seen={};
   function add(label,path,keys){path=String(path||"");if(!path)return;
     if(/^https?:\/\//.test(path)){if(!seen[path]){seen[path]=1;out.push({name:label,url:path});}return;}
@@ -295,9 +363,51 @@ function streamsOf(a){var out=[],seen={};
       if(!seen[u]){seen[u]=1;out.push({name:hosts.length>1?label+" 线路"+(i+1):label,url:u});}});}
   add("MP4",a.video_download,["flutter_video_download","video","flutter_video_play"]);
   if(a.video_file&&a.video_file!==a.preview_video)add("MP4",a.video_file,["video","flutter_video_play"]);
+  if(Number(a.model_id)===5&&a.video)add("音频",a.video,["audio","audio_download","flutter_audio_download"]);
+  add("音频",a.audio_file,["audio","audio_download","flutter_audio_download"]);
   if(!out.length)add("预览",a.preview_video,["flutter_video_download","video","flutter_video_play"]);
-  add("音频",a.audio_file,["flutter_audio_download","audio"]);
   return out;}
+function imageURL(path){var p=String(path||"").trim();if(!p)return "";
+  if(/^https?:\/\//.test(p))return mediaUrl(p);
+  return mediaUrl(fullStoragePath(p));}
+function contentImageURLs(html){
+  var s=String(html||""),out=[],seen={},re=/<img\b[^>]*>/gi,m,a;
+  while((m=re.exec(s))){a=/src\s*=\s*["']([^"']+)["']/i.exec(m[0]);if(!a)continue;
+    var p=decodeHtml(a[1]).trim(),u=imageURL(p);
+    if(u&&!seen[u]){seen[u]=1;out.push(u);}}
+  return out;}
+function fallbackImageURLs(a){
+  var raw=a&&(a.multiple_pic||a.multi_pic||a.multi_pic_thumbnail),list=[];
+  if(Array.isArray(raw))list=raw;
+  else if(typeof raw==="string"){try{var v=JSON.parse(raw);if(Array.isArray(v))list=v;}catch(e){list=raw.split(",");}}
+  var out=[],seen={};
+  list.forEach(function(item){var p=typeof item==="string"?item:(item&&(item.url||item.path||item.src));p=String(p||"").trim();if(!p)return;
+    var u=imageURL(p);if(u&&!seen[u]){seen[u]=1;out.push(u);}});
+  return out;}
+function taskSourceId(task){
+  var cands=[task&&task.dramaId,task&&task.chapter&&task.chapter.id,task&&task.chapter&&task.chapter.videoUrl,
+    task&&task.chapter&&task.chapter.url];
+  for(var i=0;i<cands.length;i++){
+    var s=String(cands[i]||"");
+    if(s.indexOf("one-play://")===0)s=s.slice(11);else s=s.replace(/^one:/,"");
+    var m=/^([1-9][0-9]{0,17})(?:$|:)/.exec(s)||/:([1-9][0-9]{0,17})(?:$|:)/.exec(s);
+    if(m)return m[1];}
+  throw new Error(siteName+" 内容不存在");}
+function novelText(task){
+  var id=taskSourceId(task),a=detailFull(id);
+  if(!a)throw new Error(siteName+" 正文为空");
+  var paragraphs=htmlParagraphs(a.content||"");
+  if(!paragraphs.length)paragraphs=htmlParagraphs(a.description||"");
+  if(!paragraphs.length)throw new Error(siteName+" 该内容没有可阅读的文字");
+  var title=cleanText((task&&task.chapter&&task.chapter.title)||a.title||"");
+  return {title:title,paragraphs:paragraphs,nextId:"",prevId:""};}
+function comicPages(task){
+  var id=taskSourceId(task),a=detailFull(id);
+  if(!a)throw new Error(siteName+" 内容不存在");
+  var pages=[];contentImageURLs(a.content||"").forEach(function(u){pages.push({url:u});});
+  if(!pages.length)fallbackImageURLs(a).forEach(function(u){pages.push({url:u});});
+  if(!pages.length)throw new Error(siteName+" 该内容没有可阅读的图片");
+  return {pages:pages};}
 function detailFull(id){
   var key=detailPrefix+id;var cached=cacheRead(key);
   if(cached&&cached.data)return cached.data;
@@ -308,21 +418,25 @@ function detail(sourceId){
   var id=String(sourceId||"").replace(/^one:/,"").split(":")[0];
   if(!/^[1-9][0-9]{0,17}$/.test(id))throw new Error(siteName+" 内容不存在");
   session(false);
-  var a=detailFull(id);
-  if(!a)throw new Error(siteName+" 详情为空");
+  var raw=detailFull(id);
+  if(!raw)throw new Error(siteName+" 详情为空");
+  var a=mergeAudio(raw,id);
   var drama=toDrama(a);
-  var streams=streamsOf(a);
+  var streams=streamsOf(a),kind=kindOf(a),preview=isPreviewOnly(a);
   var introParts=[];
   var author=cleanText(a.author||a.actor||"");
   if(author)introParts.push("作者："+author);
   if(a.published_at)introParts.push("发布："+String(a.published_at).slice(0,10));
-  if(a.length||a.video_length)introParts.push("时长："+(a.length||a.video_length));
+  if(Number(a.model_id)===6&&preview){
+    var pd=previewDuration(id,a);
+    introParts.push(pd?"时长："+pd+"（预览片段）":"预览片段");}
+  else if(kind==="video"&&Number(a.model_id)!==5&&(a.length||a.video_length))
+    introParts.push("时长："+(a.length||a.video_length));
   var desc=cleanText(a.description||"");
   if(desc&&desc!==drama.title)introParts.push(desc.slice(0,800));
   drama.intro=introParts.join("\n");drama.desc=drama.intro;
-  if(!streams.length)drama.badge=drama.badge||"图文";
-  var title=streams.length?(streams[0].name.indexOf("音频")===0?"音频":"播放"):"内容";
-  var chapters=[{id:host.chapterId(drama.id,"1"),source:host.source,title:title,name:title,
+  var title=kind==="comic"||kind==="novel"?drama.title:(streams.length?(streams[0].name.indexOf("音频")===0?"音频":"播放"):"内容");
+  var chapters=[{id:host.chapterId(id,"1"),source:host.source,title:title,name:title,
     currentEpisode:1,videoUrl:"one-play://"+id,url:"one-play://"+id}];
   return {drama:drama,chapters:chapters};}
 function resolveMedia(task){
@@ -335,11 +449,14 @@ function resolveMedia(task){
   id=String(id).split(":")[0].split("#")[0];
   if(!/^[1-9][0-9]{0,17}$/.test(id))throw new Error(siteName+" 播放信息无效，请刷新详情");
   session(false);
-  var a=detailFull(id);
-  var streams=streamsOf(a||{});
-  if(!streams.length)throw new Error(siteName+" 该内容暂无可播放视频，可能是图文/阅读/写真");
+  var raw=detailFull(id);
+  if(!raw)throw new Error(siteName+" 详情为空");
+  var a=mergeAudio(raw,id),streams=streamsOf(a),kind=kindOf(a);
+  if(!streams.length)throw new Error(kind==="novel"?siteName+" 该内容为阅读正文，请在阅读器打开":
+    kind==="comic"?siteName+" 该内容为写真/漫画图集，请在阅读器打开":
+    siteName+" 该内容暂无可播放的视频或音频");
   var url=streams[0].url;
-  var referer=normHost(url)+"/";
+  var referer=normHost(hostOf(url))+"/";
   var media={kind:/\.m3u8(\?|$)/i.test(url)?"hls":"mp4",url:url,referer:referer,
     headers:{"User-Agent":userAgent,"Referer":referer}};
   try{var prepared=host.prepareWebMedia(media,siteName);
@@ -369,7 +486,8 @@ function lines(){var c=cacheRead(sessKey);
     fastest:c&&c.sess?[{url:c.sess.api,ms:0}]:[]};}
 
 module.exports={categories:categories,validCategory:validCategory,catalogPage:catalogPage,
-  search:search,detail:detail,resolveMedia:resolveMedia,suggestions:suggestions,
+  search:search,detail:detail,resolveMedia:resolveMedia,novelText:novelText,comicPages:comicPages,
+  suggestions:suggestions,
   validRecommendation:validRecommendation,recommendations:recommendations,
   coverAddress:coverAddress,needsExtraMetadata:needsExtraMetadata,extraMetadata:extraMetadata,
   catalogState:catalogState,restoreCatalogState:restoreCatalogState,lines:lines};

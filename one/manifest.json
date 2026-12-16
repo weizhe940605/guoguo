@@ -1,8 +1,9 @@
 {
   "id": "one",
   "name": "One",
-  "version": "2.0.1",
-  "description": "One：影视/点播/图文/阅读/电台/写真/漫画，全自动找线（bootstrap 域名池自学习 api/图片/视频域名、失败换线、token 自动续），MP4 直链播放",
+  "version": "2.1.0",
+  "category": "video",
+  "description": "One：点播/阅读/电台/写真/漫画，全自动找线（bootstrap 域名池自学习 api/图片/视频域名、失败换线、token 自动续），视频与音频直链播放",
   "runtime": "js",
   "api": 1,
   "adult": true,
@@ -93,6 +94,8 @@
     "recommendations",
     "cover",
     "metadata",
-    "catalogState"
+    "catalogState",
+    "comic",
+    "novel"
   ]
 }
