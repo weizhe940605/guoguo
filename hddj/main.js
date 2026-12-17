@@ -665,7 +665,7 @@ function __hgResponseCookies(rawHeaders) {
   var values = __hgHeaderValues(rawHeaders, "set-cookie");
   for (var i = 0; i < values.length; i++) {
     var lines = String(values[i]).split(/\r?\n/);
-    for (var j = 0; j < lines.length; j++) __hgParseCookiePairs(lines[j], cookies);
+    for (var j = 0; j < lines.length; j++) __hgParseCookiePairs(String(lines[j]).split(";")[0], cookies);
   }
   var cookieHeader = "";
   var keys = Object.keys(cookies);
@@ -924,6 +924,36 @@ function __hgCreateHost(rawHost) {
     var extra = options.aadUtf8 !== undefined ? __hgToBytes(options.aadUtf8) : (options.extra || rawHost.utf8Encode(""));
     var plain = rawHost.aesGcmOpen(key, iv, sealed, extra);
     return { plaintextUtf8: rawHost.utf8Decode(plain) };
+  };
+  function __hgUnpadPkcs7(bytes) {
+    if (!bytes || !bytes.length) return bytes;
+    var pad = bytes[bytes.length - 1];
+    if (!pad || pad > 16 || pad > bytes.length) return bytes;
+    for (var i = bytes.length - pad; i < bytes.length; i++) {
+      if (bytes[i] !== pad) return bytes;
+    }
+    return bytes.slice(0, bytes.length - pad);
+  }
+  crypto.aesCbcEncrypt = function (options) {
+    options = options || {};
+    var key = __hgToBytes(options.keyUtf8 !== undefined ? options.keyUtf8 : options.key);
+    var iv = __hgToBytes(options.ivUtf8 !== undefined ? options.ivUtf8 : options.iv);
+    var plain = __hgToBytes(options.plaintextUtf8 !== undefined ? options.plaintextUtf8 : options.plaintext);
+    var pad = 16 - (plain.length % 16);
+    var padded = new Uint8Array(plain.length + pad);
+    padded.set(plain);
+    for (var i = plain.length; i < padded.length; i++) padded[i] = pad;
+    var sealed = rawHost.aesCbcEncrypt(key, iv, padded);
+    return { ciphertextB64: __hgBytesToB64(sealed) };
+  };
+  crypto.aesCbcDecrypt = function (options) {
+    options = options || {};
+    var key = __hgToBytes(options.keyUtf8 !== undefined ? options.keyUtf8 : options.key);
+    var iv = __hgToBytes(options.ivUtf8 !== undefined ? options.ivUtf8 : options.iv);
+    var sealed = __hgB64ToBytes(options.ciphertextB64 !== undefined ? options.ciphertextB64 : options.ciphertext);
+    var plain = __hgUnpadPkcs7(rawHost.aesCbcDecrypt(key, iv, sealed));
+    var text = rawHost.utf8Decode(plain);
+    return { plaintextUtf8: text, plaintext: text, text: text, b64: __hgBytesToB64(plain) };
   };
   host.crypto = crypto;
   return host;
@@ -2085,7 +2115,7 @@ function __hgSourceFunction(name) {
 function __hgInvoke(name, input) {
   var fn = __hgSourceFunction(name);
   if (!fn) return undefined;
-  return fn.call(__hgSource, input);
+  return fn.call(__hgSource, input, host);
 }
 
 function __hgParseTags(value) {
@@ -2526,6 +2556,9 @@ function __hgResolveMedia(task) {
     var decryptKey = __hgText(__hgPick(result.decrypt, ["key", "value"]));
     if (decryptKey) decrypted = __hgKeyToBase64(decryptKey, String(__hgPick(result.decrypt, ["encoding", "keyEncoding"]) || ""));
   }
+  if (decrypted && inlinePlaylist.indexOf("hg-inline://") >= 0) {
+    inlinePlaylist = inlinePlaylist.replace(/URI="hg-inline:\/\/[^"]*"/g, 'URI="data:application/octet-stream;base64,' + decrypted + '"');
+  }
 
   var quality = __hgQualityNumber(__hgPick(result, ["quality", "height", "resolution", "definition"]));
   if (!quality && entries.length) quality = entries[0].quality;
@@ -2637,7 +2670,7 @@ function __hgSearch(page, query, category) {
     sort: "",
     order: ""
   };
-  var result = __hgAwait(fn.call(__hgSource, input));
+  var result = __hgAwait(fn.call(__hgSource, input, host));
   if (result === undefined || result === null) result = { items: [] };
   return __hgListPage(result, page, categoryName);
 }
@@ -2655,7 +2688,7 @@ function __hgDetail(sourceId) {
     detailId: sid,
     url: "hg://" + encodeURIComponent(sid)
   };
-  var result = __hgAwait(fn.call(__hgSource, input));
+  var result = __hgAwait(fn.call(__hgSource, input, host));
   if (result && typeof result === "object" && !Array.isArray(result)) {
     if (result.detail && typeof result.detail === "object" && !Array.isArray(result.detail) && !__hgPick(result, ["title", "name", "episodes", "episode_list", "episodeList"])) result = result.detail;
     if (result.data && typeof result.data === "object" && !Array.isArray(result.data) && !__hgPick(result, ["title", "name", "episodes", "episode_list", "episodeList"])) result = result.data;

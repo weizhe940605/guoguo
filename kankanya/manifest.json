@@ -28,7 +28,7 @@
     "*.bytetos.com"
   ],
   "baseUrl": "https://www.kankanya.pro",
-  "browserFetch": false,
+  "browserFetch": true,
   "capabilities": [
     "search"
   ]

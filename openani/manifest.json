@@ -34,7 +34,7 @@
     "*.bfp261211.com"
   ],
   "baseUrl": "https://openani.an-i.workers.dev",
-  "browserFetch": false,
+  "browserFetch": true,
   "capabilities": [
     "search"
   ]

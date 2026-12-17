@@ -10,7 +10,9 @@
     "chengguodj.com",
     "pic.mmgbaa.cn",
     "hls.ohjzmm.cn",
-    "chengguo5.com"
+    "chengguo5.com",
+    "www.chengguodj.com",
+    "www.chengguo5.com"
   ],
   "baseUrl": "https://chengguodj.com",
   "browserFetch": false,

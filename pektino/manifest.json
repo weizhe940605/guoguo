@@ -14,7 +14,7 @@
     "*.twimg.com"
   ],
   "baseUrl": "https://pektino.com",
-  "browserFetch": false,
+  "browserFetch": true,
   "capabilities": [
     "search"
   ]

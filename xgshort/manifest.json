@@ -11,7 +11,7 @@
     "*.656932.com"
   ],
   "baseUrl": "https://m.xgshort.com",
-  "browserFetch": false,
+  "browserFetch": true,
   "capabilities": [
     "search"
   ]
