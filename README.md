@@ -12,6 +12,10 @@ guoapp 站源模块的合集仓库，一个仓库发布多个模块。
   main.js
 ```
 
+## 模块压缩包
+
+每个模块的 ZIP 文件集中存放在根目录 `plugin/`，例如 `plugin/ddys.zip`。运行 `scripts/package-plugins.sh` 可根据所有包含 `manifest.json` 和 `main.js` 的模块目录重新生成压缩包。
+
 索引仓库 [zhao-zg/index](https://github.com/zhao-zg/index) 取本仓库最新 Release 的文件：根目录没有 `manifest.json` 与 `main.js` 时，会扫描第一层子目录逐个上架，因此新增模块只需增加一个目录。
 
 ## 发版
