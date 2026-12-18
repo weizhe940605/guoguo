@@ -1,10 +1,10 @@
-// One 2.2.1（点播含影视/阅读/图文/电台/写真/漫画；游客可播预览，登录后播放完整视频）
+// One 2.3.0（点播含影视/阅读/图文/电台/写真/漫画；游客可播 HLS/预览，登录后播放完整视频）
 // One 2.0.0（2026-12-15 由 idjplugin 1.0.38 重构为小果影视模块）
 // 站点：One（YG.ONE），纯 JSON 接口，POST 表单 AES-128-CBC 加密 + md5 签名，
 // bootstrap 游客登录下发 domain 域名池（api/图片/视频/HLS 全套最新域名）。
 // 全自动找线：缓存会话 -> 学到的 api 池 -> 种子 api，bootstrap 验签成功才采用，
 // 每次 bootstrap 从 domain 学新 api/图片/视频域名持久缓存；接口失败换线重试，
-// token 失效自动重新 bootstrap。播放 MP4 直链（HLS 清单为加密二进制不可用）。
+// token 失效自动重新 bootstrap。播放 MP4 直链与明文 HLS（/decry/ 清单）。
 // 分类：m6点播（含m3影视）/m2阅读/m1图文/m5电台/m41写真/m42漫画。
 "use strict";
 
@@ -261,16 +261,18 @@ function hasGraphicImage(a){if(!a)return false;
 function kindOf(a){var mid=Number(a&&a.model_id);if(mid===4)return "comic";if(mid===2)return "novel";
   if(mid===1)return hasGraphicImage(a)?"comic":"novel";return "video";}
 function videoGate(a){var mid=Number(a&&a.model_id);return mid===3||mid===6;}
+function videoTrial(a){return videoGate(a)&&Number(a&&a.coin)>0&&!Number(a&&a.buy);}
 function hasFullVideo(a){if(!a)return false;
-  if(String(a.video_download||"").trim()||String(a.video_hls||"").trim())return true;
+  if(String(a.video_download||"").trim())return true;
   var file=String(a.video_file||"").trim();
-  return !!file&&file!==String(a.preview_video||"").trim();}
+  if(file&&file!==String(a.preview_video||"").trim())return true;
+  return !videoTrial(a)&&(!!String(a.video_hls||"").trim()||!!String(a.video_hls_h265||"").trim());}
 function previewOnly(a){return videoGate(a)&&!hasFullVideo(a)&&!!String(a.preview_video||"").trim();}
 function toDrama(a){if(!a||!a.id)return null;var id=String(a.id);var cover=coverOf(a);
   var label=Number(a.model_id)===4?(Number(a.series_category)===2?"漫画":"写真"):(MODEL[a.model_id]||"");
-  var kind=kindOf(a),preview=previewOnly(a);
+  var kind=kindOf(a),preview=previewOnly(a),trial=videoTrial(a);
   var remark=[a.published_at?String(a.published_at).slice(0,10):"",
-    kind==="video"?(preview?"预览":(a.length||a.video_length||"")):""].filter(Boolean).join(" · ");
+    kind==="video"?(trial?"试看":(preview?"预览":(a.length||a.video_length||""))):""].filter(Boolean).join(" · ");
   return {id:host.dramaId(id),source:host.source,sourceId:id,title:cleanText(a.title)||id,name:cleanText(a.title)||id,
     cover:cover,coverUrl:cover,badge:label,remark:remark,categoryName:label,channelName:siteName,
     episodeCount:1,totalEpisode:1,kind:kind,comic:kind==="comic",novel:kind==="novel",
@@ -381,12 +383,18 @@ function streamsOf(a){var out=[],seen={};
     if(!hosts.length)return;
     hosts.forEach(function(h,i){var u=h+(path.charAt(0)==="/"?path:"/"+path);
       if(!seen[u]){seen[u]=1;out.push({name:hosts.length>1?label+" 线路"+(i+1):label,url:u});}});}
+  var trial=videoTrial(a);
   add("MP4",a.video_download,["flutter_video_download","video","flutter_video_play"]);
-  if(String(a.video_file||"")!==String(a.preview_video||""))add("MP4",a.video_file,["video","flutter_video_play"]);
-  add("HLS",a.video_hls,["flutter_video_play","video","flutter_video_download"]);
+  if(String(a.video_file||"")&&String(a.video_file||"")!==String(a.preview_video||""))add("MP4",a.video_file,["video","flutter_video_play"]);
+  [a.video_hls,a.video_hls_h265].forEach(function(p){
+    if(p)add(trial?"试看 HLS":"HLS",String(p).replace("/encry/","/decry/"),["flutter_ts_domain"]);});
+  if(!out.length){
+    if(previewOnly(a))add(trial?"试看 MP4":"预览",a.preview_video,["flutter_video_download","video","flutter_video_play"]);
+  }else if(trial){
+    add("试看 MP4",a.preview_video,["flutter_video_download","video","flutter_video_play"]);}
   if(Number(a.model_id)===5&&a.video)add("音频",a.video,["audio","audio_download","flutter_audio_download"]);
   add("音频",a.audio_file,["audio","audio_download","flutter_audio_download"]);
-  if(!out.length&&previewOnly(a))add("预览",a.preview_video,["flutter_video_download","video","flutter_video_play"]);
+  if(a.audio_hls)add("音频 HLS",String(a.audio_hls).replace("/encry/","/decry/"),["flutter_ts_domain"]);
   return out;}
 function imageURL(path){var p=String(path||"").trim();if(!p)return "";
   if(/^https?:\/\//.test(p))return mediaUrl(p);
@@ -451,21 +459,24 @@ function detail(sourceId){
   if(!raw)throw new Error(siteName+" 详情为空");
   var a=mergeAudio(raw,id);
   var drama=toDrama(a);
-  var streams=streamsOf(a),kind=kindOf(a),gate=videoGate(a),preview=previewOnly(a);
+  var streams=streamsOf(a),kind=kindOf(a),gate=videoGate(a),first=streams.length?streams[0].name:"";
   var introParts=[];
   var author=cleanText(a.author||a.actor||"");
   if(author)introParts.push("作者："+author);
   if(a.published_at)introParts.push("发布："+String(a.published_at).slice(0,10));
   if(gate&&!streams.length)
     introParts.push(loadAccount()?"完整视频未解锁，请在 One App 购买或解锁后再试":"完整视频需登录 One 账号，请使用已购买或解锁的账号");
-  else if(gate&&preview)
+  else if(first.indexOf("试看")===0)
+    introParts.push("当前仅可试看片段"+(Number(a.coin)>0?"（需 "+Number(a.coin)+" 金币）":"")+
+      (loadAccount()?"，完整视频未购买或解锁，请在 One App 购买或解锁后播放":"，完整视频需登录已购买或解锁的 One 账号"));
+  else if(first.indexOf("预览")===0)
     introParts.push(loadAccount()?"当前仅可播放预览片段，完整视频未购买或解锁，请在 One App 购买或解锁后播放":"当前仅可播放预览片段，完整视频需登录已购买或解锁的 One 账号");
   else if(kind==="video"&&Number(a.model_id)!==5&&(a.length||a.video_length))
     introParts.push("时长："+(a.length||a.video_length));
   var desc=cleanText(a.description||"");
   if(desc&&desc!==drama.title)introParts.push(desc.slice(0,800));
   drama.intro=introParts.join("\n");drama.desc=drama.intro;
-  var title=kind==="comic"||kind==="novel"?drama.title:(streams.length?(preview?"预览":(streams[0].name.indexOf("音频")===0?"音频":"播放")):(gate?"完整视频需解锁":"内容"));
+  var title=kind==="comic"||kind==="novel"?drama.title:(streams.length?(first.indexOf("音频")===0?"音频":(first.indexOf("试看")===0?"试看":(first.indexOf("预览")===0?"预览":"播放"))):(gate?"完整视频需解锁":"内容"));
   var chapters=[{id:host.chapterId(id,"1"),source:host.source,title:title,name:title,
     currentEpisode:1,videoUrl:"one-play://"+id,url:"one-play://"+id}];
   return {drama:drama,chapters:chapters};}
