@@ -1,46 +1,7 @@
 const baseUrl = "https://attract.zqpjyyqv.cc";
-const transitUrl = "https://ygdj35.com"; // 2026-12-14 官网最新地址更新为 ygdj35，置顶为首选中转页
-const backupSites = [
-    "https://3bcf30.jledfrav.cc",
-    "https://7c8e72.jledfrav.cc",
-    "https://752d9a.jledfrav.cc",
-    "https://c0c6b0.sazilvyz.cc",
-    "https://51aaac.sazilvyz.cc",
-    "https://11719f.sazilvyz.cc",
-    "https://5be356.jledfrav.cc",
-    "https://ce71bb.jledfrav.cc",
-    "https://d168be.jledfrav.cc",
-    "https://63cf6f.sazilvyz.cc",
-    "https://df0a7e.sazilvyz.cc",
-    "https://faa09b.sazilvyz.cc",
-    "https://0fb40b.zdqswtdh.cc",
-    "https://16e374.zdqswtdh.cc",
-    "https://be6a09.zdqswtdh.cc",
-    "https://a68b0e.zdqswtdh.cc",
-    "https://e6f62c.gfuheazt.cc",
-    "https://ac46fe.gfuheazt.cc",
-    "https://7dedb4.gfuheazt.cc",
-    "https://db8553.gfuheazt.cc",
-    "https://3b38e7.gfuheazt.cc",
-    "https://462fad.gfuheazt.cc",
-    "https://fa8a89.gfuheazt.cc",
-    "https://e68330.gfuheazt.cc",
-    "https://bcb125.gfuheazt.cc",
-    "https://cee18a.gfuheazt.cc",
-    "https://63b8a6.gfuheazt.cc",
-    "https://0fec10.gfuheazt.cc",
-    "https://62cbce.tgmzhrezy.cc",
-    "https://089644.tgmzhrezy.cc",
-    "https://81c901.tgmzhrezy.cc",
-    "https://cb0fcc.zqpjyyqv.cc",
-    "https://62a110.zqpjyyqv.cc",
-    "https://00af22.zqpjyyqv.cc",
-    "https://1d449b.gfbyhxcr.cc",
-    "https://caa9b8.gfbyhxcr.cc",
-    "https://409ed6.gfbyhxcr.cc",
-    "https://attract.qktdibqh.cc",
-];
-const aliases = ["yeguo", "jledfrav.cc", "sazilvyz.cc", "zdqswtdh.cc", "ygdj7.com", "www.ygdj7.com", "ygdj15.com", "www.ygdj15.com", "ygdj35.com", "www.ygdj35.com", "ygdj34.com", "www.ygdj34.com", "attract.zqpjyyqv.cc", "db8553.gfuheazt.cc", "3b38e7.gfuheazt.cc", "462fad.gfuheazt.cc", "fa8a89.gfuheazt.cc", "e68330.gfuheazt.cc", "bcb125.gfuheazt.cc", "cee18a.gfuheazt.cc", "63b8a6.gfuheazt.cc", "0fec10.gfuheazt.cc", "attract.qktdibqh.cc", "7cd39b.qktdibqh.cc", "attract.qpvqrlnn.cc", "yeguodj.com", "www.yeguodj.com"];
+const transitUrl = "https://ygdj37.com"; // 2026-12-17 官网最新地址 ygdj37，正式后缀 jihhwozu.cc、备用 qhemhxzm.cc
+const backupSites = ["https://779aa4.jihhwozu.cc", "https://65aa50.jihhwozu.cc", "https://15d782.jihhwozu.cc", "https://71f7e2.qhemhxzm.cc", "https://7a7de9.qhemhxzm.cc", "https://654c68.qhemhxzm.cc", "https://3bcf30.jledfrav.cc", "https://7c8e72.jledfrav.cc", "https://752d9a.jledfrav.cc", "https://c0c6b0.sazilvyz.cc", "https://51aaac.sazilvyz.cc", "https://11719f.sazilvyz.cc", "https://5be356.jledfrav.cc", "https://ce71bb.jledfrav.cc", "https://d168be.jledfrav.cc", "https://63cf6f.sazilvyz.cc", "https://df0a7e.sazilvyz.cc", "https://faa09b.sazilvyz.cc", "https://0fb40b.zdqswtdh.cc", "https://16e374.zdqswtdh.cc", "https://be6a09.zdqswtdh.cc", "https://a68b0e.zdqswtdh.cc", "https://e6f62c.gfuheazt.cc", "https://ac46fe.gfuheazt.cc", "https://7dedb4.gfuheazt.cc", "https://db8553.gfuheazt.cc", "https://3b38e7.gfuheazt.cc", "https://462fad.gfuheazt.cc", "https://fa8a89.gfuheazt.cc", "https://e68330.gfuheazt.cc", "https://bcb125.gfuheazt.cc", "https://cee18a.gfuheazt.cc", "https://63b8a6.gfuheazt.cc", "https://0fec10.gfuheazt.cc", "https://62cbce.tgmzhrezy.cc", "https://089644.tgmzhrezy.cc", "https://81c901.tgmzhrezy.cc", "https://cb0fcc.zqpjyyqv.cc", "https://62a110.zqpjyyqv.cc", "https://00af22.zqpjyyqv.cc", "https://1d449b.gfbyhxcr.cc", "https://caa9b8.gfbyhxcr.cc", "https://409ed6.gfbyhxcr.cc", "https://attract.qktdibqh.cc"];
+const aliases = ["yeguo", "jihhwozu.cc", "qhemhxzm.cc", "ygdj37.com", "www.ygdj37.com", "ygdj36.com", "www.ygdj36.com", "jledfrav.cc", "sazilvyz.cc", "zdqswtdh.cc", "ygdj7.com", "www.ygdj7.com", "ygdj15.com", "www.ygdj15.com", "ygdj35.com", "www.ygdj35.com", "ygdj34.com", "www.ygdj34.com", "attract.zqpjyyqv.cc", "db8553.gfuheazt.cc", "3b38e7.gfuheazt.cc", "462fad.gfuheazt.cc", "fa8a89.gfuheazt.cc", "e68330.gfuheazt.cc", "bcb125.gfuheazt.cc", "cee18a.gfuheazt.cc", "63b8a6.gfuheazt.cc", "0fec10.gfuheazt.cc", "attract.qktdibqh.cc", "7cd39b.qktdibqh.cc", "attract.qpvqrlnn.cc", "yeguodj.com", "www.yeguodj.com"];
 // 站点 2026-12-09 前又换域：*.qktdibqh.cc / *.jsohgido.cc / *.qpvqrlnn.cc 全部 301 到 *.zqpjyyqv.cc，
 // 永久域中转页（ygdj15.com）新发线路落在 zqpjyyqv.cc / gfbyhxcr.cc / wgrzieey.cc。
 // 2026-12-10 新增中转页 ygdj34.com，新发线路多出 tgmzhrezy.cc 后缀。
@@ -53,7 +14,7 @@ const aliases = ["yeguo", "jledfrav.cc", "sazilvyz.cc", "zdqswtdh.cc", "ygdj7.co
 // 2026-12-15 正式线路换到 jledfrav.cc、备用 sazilvyz.cc（各三条），写进内置表省冷启动发现。
 // 2026-12-15 晚 ygdj35 最新35线路：后缀不变，主机换新 3bcf30/7c8e72/752d9a.jledfrav.cc + c0c6b0/51aaac/11719f.sazilvyz.cc，置 backupSites 前部，旧主机保留其后。
 // 白名单必须带新后缀，否则重定向后的请求被宿主拦下，线路发现只能退到已失效的死域。
-const activeSuffixes = [".jledfrav.cc", ".sazilvyz.cc", ".zdqswtdh.cc", ".gfuheazt.cc", ".tgmzhrezy.cc", ".zqpjyyqv.cc", ".gfbyhxcr.cc", ".rqhfyrhu.cc", ".wgrzieey.cc", ".qktdibqh.cc", ".jsohgido.cc", ".ukbitjmg.cc", ".wgssxzmb.cc", ".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".vgbyziuz.cc", ".ucqmdens.cc", ".inwjhpwd.cc", ".ocdjlxow.cc", ".shuifeng.cc", ".ovnsxqqi.cc", ".qpvqrlnn.cc"];
+const activeSuffixes = [".jihhwozu.cc", ".qhemhxzm.cc", ".jledfrav.cc", ".sazilvyz.cc", ".zdqswtdh.cc", ".gfuheazt.cc", ".tgmzhrezy.cc", ".zqpjyyqv.cc", ".gfbyhxcr.cc", ".rqhfyrhu.cc", ".wgrzieey.cc", ".qktdibqh.cc", ".jsohgido.cc", ".ukbitjmg.cc", ".wgssxzmb.cc", ".buxefaex.cc", ".fzchosdi.cc", ".lwblvxvy.cc", ".vgbyziuz.cc", ".ucqmdens.cc", ".inwjhpwd.cc", ".ocdjlxow.cc", ".shuifeng.cc", ".ovnsxqqi.cc", ".qpvqrlnn.cc"];
 const userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Mobile/15E148 Safari/604.1";
 const filterFields = ["theme", "setting", "background", "time"];
 const accessTtlMs = 6 * 60 * 60 * 1000;
@@ -801,7 +762,7 @@ function discoverConfiguration(excludeSites) {
 // 解码、解析、分集、播放的原有逻辑一行不动。
 const probeHome = "https://yeguodj.com";
 const probeHomeMirror = "https://www.yeguodj.com";
-const probeTransitSeeds = ["https://ygdj35.com", "https://ygdj34.com", "https://ygdj33.com", "https://ygdj15.com", "https://ygdj32.com", "https://ygdj7.com"];
+const probeTransitSeeds = ["https://ygdj37.com", "https://ygdj36.com", "https://ygdj35.com", "https://ygdj34.com", "https://ygdj33.com", "https://ygdj15.com", "https://ygdj32.com", "https://ygdj7.com"];
 const probePoolKey = "line-pool-v107";
 const probeBeatKey = "line-beat-v107";
 const probeTransitKey = "line-transit-v107";
@@ -959,7 +920,7 @@ function autoCleanCache() {
     const now = Date.now();
     let stamp = null;
     try { stamp = JSON.parse(host.cacheGet(autoCleanKey) || "null"); } catch (error) {}
-    if (isRecord(stamp) && stamp.v === "1.8.2" && isFinite(stamp.t) && now - stamp.t < autoCleanMs) {
+    if (isRecord(stamp) && stamp.v === "1.8.3" && isFinite(stamp.t) && now - stamp.t < autoCleanMs) {
       autoCleanDone = true;
       return;
     }
@@ -1050,7 +1011,7 @@ function autoCleanCache() {
     // 1.8.1 起无心跳/同步探针，旧心跳/同步戳一律清掉
     cacheWipe(probeBeatKey);
     cacheWipe(probeSyncKey);
-    host.cacheSet(autoCleanKey, JSON.stringify({ v: "1.8.2", t: now }), 30 * 24 * 60 * 60 * 1000);
+    host.cacheSet(autoCleanKey, JSON.stringify({ v: "1.8.3", t: now }), 30 * 24 * 60 * 60 * 1000);
     autoCleanDone = true;
   } catch (error) {
   } finally {
